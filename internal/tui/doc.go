@@ -1,4 +1,4 @@
-// Package tui is the terminal UI of the reference CSMS, built with the
+// Package tui is the terminal UI of tcsms, built with the
 // Charm libraries (ADR 0003).
 //
 // [Model] is a Bubble Tea model. It gets the events of the engine through

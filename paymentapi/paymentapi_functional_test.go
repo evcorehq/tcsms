@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcorehq/reference-csms/payment"
-	"github.com/evcorehq/reference-csms/paymentapi"
+	"github.com/evcorehq/tcsms/payment"
+	"github.com/evcorehq/tcsms/paymentapi"
 )
 
 const (

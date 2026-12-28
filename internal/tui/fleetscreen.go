@@ -12,7 +12,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
-	"github.com/evcorehq/reference-csms/fleet"
+	"github.com/evcorehq/tcsms/fleet"
 )
 
 // The sizes of the Fleet screen, in cells.

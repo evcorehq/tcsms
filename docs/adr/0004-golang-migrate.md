@@ -5,7 +5,7 @@
 
 ## Context
 
-The reference CSMS ran its SQL migrations with a copy of the core's runner.
+tcsms ran its SQL migrations with a copy of the core's runner.
 [ADR 0002](0002-home-of-the-migration-runner.md) proposed a module of our
 own, `github.com/evcorehq/migrate`, to share one runner. The standard library
 has no migration tool.
@@ -19,8 +19,8 @@ proposed in ADR 0002 is not needed.
 
 - The files stay plain SQL named `NNNN_name.up.sql`, embedded in the program
   and run on start. sqlc reads the same files.
-- `postgres.Migrate` creates the schema `reference_csms` and keeps the version
-  in the table `reference_csms.migration`.
+- `postgres.Migrate` creates the schema `tcsms` and keeps the version
+  in the table `tcsms.migration`.
 - `Migrate` gives golang-migrate a database handle of its own, because
   golang-migrate closes the handle it gets.
 - No down migrations. A change is undone with a new migration.
@@ -36,5 +36,5 @@ proposed in ADR 0002 is not needed.
   runner tried again on the next start.
 - golang-migrate does not notice a gap, a renamed file or a file with a wrong
   name. A test in `postgres` compares the files with a fixed list.
-- There is no carry-over from the old table. The reference CSMS has no release
+- There is no carry-over from the old table. tcsms has no release
   yet, so the schema of a database made by the old runner is dropped.

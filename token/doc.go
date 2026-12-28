@@ -1,4 +1,4 @@
-// Package token holds the token table of the reference CSMS.
+// Package token holds the token table of tcsms.
 //
 // A driver presents an identifier at a Charging Station: an RFID card, a
 // key fob, an app or a contract. OCPP 1.6 calls it idTag; OCPP 2.0.1 and
@@ -6,7 +6,7 @@
 // StartTransaction or TransactionEvent, and the CSMS answers with an
 // authorization status. The engine never stores these identifiers: deciding
 // who may charge is a business answer, and business answers belong to the
-// CSMS. This package is where the reference CSMS keeps them.
+// CSMS. This package is where tcsms keeps them.
 //
 // A [Token] pairs an [ID] with the [Status] that the operator gives it. A
 // [Store] keeps the tokens. [MemoryStore] is the in-memory Store for tests

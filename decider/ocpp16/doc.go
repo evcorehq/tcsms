@@ -1,4 +1,4 @@
-// Package ocpp16 serves the Decider of the reference CSMS to the engine, on
+// Package ocpp16 serves the Decider of tcsms to the engine, on
 // the OCPP 1.6 Decider API of github.com/evcorehq/ocppapi.
 //
 // [Server] implements the DeciderService. The engine calls it for the
@@ -12,7 +12,7 @@
 //     status and the parentIdTag of the idTag in the token table. An idTag
 //     the table does not hold is Invalid: OCPP 1.6 has no status Unknown
 //     (section 7.2).
-//   - DataTransfer: UnknownVendorId, because the reference CSMS implements
+//   - DataTransfer: UnknownVendorId, because tcsms implements
 //     no vendor extension (section 4.3).
 //   - SignCertificate: Accepted when the [Signer] accepts the request, and
 //     Rejected otherwise or without a Signer (OCPP 1.6 Security Whitepaper,

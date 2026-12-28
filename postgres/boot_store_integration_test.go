@@ -5,9 +5,9 @@ package postgres_test
 import (
 	"testing"
 
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/internal/testutil/storetest"
-	"github.com/evcorehq/reference-csms/postgres"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/internal/testutil/storetest"
+	"github.com/evcorehq/tcsms/postgres"
 	"github.com/evcorehq/testkit/testdb"
 )
 
@@ -34,7 +34,7 @@ func TestBootStoreErrors(t *testing.T) {
 	}
 
 	_, err := conn.ExecContext(ctx,
-		"ALTER TABLE reference_csms.boot_answer "+
+		"ALTER TABLE tcsms.boot_answer "+
 			"DROP CONSTRAINT boot_answer_status_check",
 	)
 	if err != nil {
@@ -51,7 +51,7 @@ func TestBootStoreErrors(t *testing.T) {
 		t.Error("Get of a bad row: error = nil")
 	}
 
-	_, err = conn.ExecContext(ctx, "DROP TABLE reference_csms.boot_answer")
+	_, err = conn.ExecContext(ctx, "DROP TABLE tcsms.boot_answer")
 	if err != nil {
 		t.Fatalf(setupFailed, err)
 	}

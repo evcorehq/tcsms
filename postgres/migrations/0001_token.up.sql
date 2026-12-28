@@ -1,4 +1,4 @@
--- The token table of the reference CSMS, in the schema reference_csms.
+-- The token table of tcsms, in the schema tcsms.
 -- Migrate creates the schema before it runs this file; the CREATE SCHEMA
 -- line is here for sqlc, which reads only these files.
 --
@@ -10,9 +10,9 @@
 -- insensitive, so "ABC" and "abc" are one token.
 -- status holds the four authorization statuses that every OCPP version
 -- defines with the same meaning.
-CREATE SCHEMA IF NOT EXISTS reference_csms;
+CREATE SCHEMA IF NOT EXISTS tcsms;
 
-CREATE TABLE reference_csms.token (
+CREATE TABLE tcsms.token (
     id text NOT NULL CHECK (id ~ '^[ -~]{1,255}$'),
     id_key text GENERATED ALWAYS AS (lower(id)) STORED PRIMARY KEY,
     status text NOT NULL

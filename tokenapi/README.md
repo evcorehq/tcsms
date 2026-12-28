@@ -1,10 +1,10 @@
 # tokenapi
 
 ```go
-import "github.com/evcorehq/reference-csms/tokenapi"
+import "github.com/evcorehq/tcsms/tokenapi"
 ```
 
-Package tokenapi serves the token API of the reference CSMS over HTTP.
+Package tokenapi serves the token API of tcsms over HTTP.
 
 The token API manages the token table of package token: the identifiers that
 drivers present (idTag in OCPP 1.6, idToken in OCPP 2.0.1 and 2.1) and the
@@ -69,8 +69,8 @@ import (
     "net/http/httptest"
     "strings"
 
-    "github.com/evcorehq/reference-csms/token"
-    "github.com/evcorehq/reference-csms/tokenapi"
+    "github.com/evcorehq/tcsms/token"
+    "github.com/evcorehq/tcsms/tokenapi"
 )
 
 // send sends one request and prints the answer's body.
@@ -123,11 +123,11 @@ Output:
 
 | Name | What it is |
 | --- | --- |
-| [`NewHandler`](https://pkg.go.dev/github.com/evcorehq/reference-csms/tokenapi#NewHandler) | NewHandler returns an http.Handler that serves the token API on tokens. |
-| [`Token`](https://pkg.go.dev/github.com/evcorehq/reference-csms/tokenapi#Token) | Token is a token as the API reads and writes it in JSON. |
+| [`NewHandler`](https://pkg.go.dev/github.com/evcorehq/tcsms/tokenapi#NewHandler) | NewHandler returns an http.Handler that serves the token API on tokens. |
+| [`Token`](https://pkg.go.dev/github.com/evcorehq/tcsms/tokenapi#Token) | Token is a token as the API reads and writes it in JSON. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/tokenapi).
-This package is part of [`reference-csms`](../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/tokenapi).
+This package is part of [`tcsms`](../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._

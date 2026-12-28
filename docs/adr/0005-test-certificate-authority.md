@@ -18,12 +18,12 @@ certificate.
 
 ## Decision
 
-The reference CSMS holds a small Certificate Authority, in the package
+tcsms holds a small Certificate Authority, in the package
 `renewal`. It is for tests and demos. A real CSMS sends the request to a
 dedicated Certificate Authority.
 
 - The operator gives its certificate and private key as two PEM files. Without
-  them the reference CSMS rejects every request (A02.FR.12).
+  them tcsms rejects every request (A02.FR.12).
 - It signs only a request whose commonName and organizationName are the ones
   that the engine has for the station. The Administration API gives them.
 - The answer to the request does not wait for the signature, as with a real

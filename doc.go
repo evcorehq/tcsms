@@ -1,4 +1,4 @@
-// Package referencecsms is a small CSMS on top of the evcore OCPP engine: a
+// Package tcsms is a small CSMS on top of the evcore OCPP engine: a
 // Decider with a token table, a token API and operator commands.
 //
 // The engine speaks OCPP with the Charging Stations and gives no business
@@ -9,5 +9,5 @@
 // run on the engine.
 //
 // The root package holds only this overview. The program is
-// cmd/reference-csms; its parts are sub-packages.
-package referencecsms
+// cmd/tcsms; its parts are sub-packages.
+package tcsms

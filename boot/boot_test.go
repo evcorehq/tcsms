@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/internal/testutil/storetest"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/internal/testutil/storetest"
 )
 
 func ExampleMemoryStore() {

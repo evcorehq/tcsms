@@ -9,7 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	"github.com/evcorehq/reference-csms/paymentapi"
+	"github.com/evcorehq/tcsms/paymentapi"
 )
 
 // A driver opens an old QR code. Its one-time password is wrong, so the page

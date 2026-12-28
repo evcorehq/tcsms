@@ -6,7 +6,7 @@ import (
 	apidecider "github.com/evcorehq/ocppapi/ocpp21/decider"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/payment"
+	"github.com/evcorehq/tcsms/payment"
 )
 
 // The generic answers.

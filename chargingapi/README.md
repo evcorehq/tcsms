@@ -1,11 +1,11 @@
 # chargingapi
 
 ```go
-import "github.com/evcorehq/reference-csms/chargingapi"
+import "github.com/evcorehq/tcsms/chargingapi"
 ```
 
-Package chargingapi is the HTTP API that the operator of the reference CSMS uses
-to steer the transactions of a Charging Station of OCPP 2.1.
+Package chargingapi is the HTTP API that the operator of tcsms uses to steer the
+transactions of a Charging Station of OCPP 2.1.
 
 ```text
 PUT /stations/{id}/transaction-limit
@@ -76,13 +76,13 @@ Output:
 
 | Name | What it is |
 | --- | --- |
-| [`NewHandler`](https://pkg.go.dev/github.com/evcorehq/reference-csms/chargingapi#NewHandler) | NewHandler returns an http.Handler that serves LimitPath and ProfilesPath on sessions. |
-| [`Sessions`](https://pkg.go.dev/github.com/evcorehq/reference-csms/chargingapi#Sessions) | Sessions takes the settings of the operator. |
-| [`LimitPath`](https://pkg.go.dev/github.com/evcorehq/reference-csms/chargingapi#LimitPath) | LimitPath is the route of the transaction limit. |
-| [`ProfilesPath`](https://pkg.go.dev/github.com/evcorehq/reference-csms/chargingapi#ProfilesPath) | ProfilesPath is the route that turns the charging profiles on and off. |
+| [`NewHandler`](https://pkg.go.dev/github.com/evcorehq/tcsms/chargingapi#NewHandler) | NewHandler returns an http.Handler that serves LimitPath and ProfilesPath on sessions. |
+| [`Sessions`](https://pkg.go.dev/github.com/evcorehq/tcsms/chargingapi#Sessions) | Sessions takes the settings of the operator. |
+| [`LimitPath`](https://pkg.go.dev/github.com/evcorehq/tcsms/chargingapi#LimitPath) | LimitPath is the route of the transaction limit. |
+| [`ProfilesPath`](https://pkg.go.dev/github.com/evcorehq/tcsms/chargingapi#ProfilesPath) | ProfilesPath is the route that turns the charging profiles on and off. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/chargingapi).
-This package is part of [`reference-csms`](../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/chargingapi).
+This package is part of [`tcsms`](../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._

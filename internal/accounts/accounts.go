@@ -13,8 +13,8 @@ import (
 
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/internal/specjson"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/internal/specjson"
+	"github.com/evcorehq/tcsms/token"
 )
 
 // errIncompleteTariff reports a tariff without its two required members, or

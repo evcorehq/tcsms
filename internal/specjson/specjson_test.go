@@ -8,7 +8,7 @@ import (
 	command16 "github.com/evcorehq/ocppapi/ocpp16/command"
 	messages201 "github.com/evcorehq/ocppapi/ocpp201/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
-	"github.com/evcorehq/reference-csms/internal/specjson"
+	"github.com/evcorehq/tcsms/internal/specjson"
 	"google.golang.org/protobuf/proto"
 )
 

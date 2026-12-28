@@ -13,7 +13,7 @@ import (
 
 	"github.com/evcorehq/ocppapi/admin"
 	"github.com/evcorehq/ocppapi/ocpp16/command"
-	"github.com/evcorehq/reference-csms/commandapi"
+	"github.com/evcorehq/tcsms/commandapi"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )

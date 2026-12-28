@@ -9,8 +9,8 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	"github.com/evcorehq/reference-csms/charging"
-	"github.com/evcorehq/reference-csms/chargingapi"
+	"github.com/evcorehq/tcsms/charging"
+	"github.com/evcorehq/tcsms/chargingapi"
 )
 
 // An operator turns the charging profiles of a station off, and sets a limit

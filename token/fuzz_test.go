@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/token"
 )
 
 // FuzzNewID checks token.NewID on any text, as the token API passes it the

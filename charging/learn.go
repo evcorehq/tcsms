@@ -6,7 +6,7 @@ import (
 	command201 "github.com/evcorehq/ocppapi/ocpp201/command"
 	"github.com/evcorehq/ocppapi/ocpp21/command"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/internal/specjson"
+	"github.com/evcorehq/tcsms/internal/specjson"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 )

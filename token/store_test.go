@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/internal/testutil/storetest"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/internal/testutil/storetest"
+	"github.com/evcorehq/tcsms/token"
 )
 
 // workers is the number of goroutines of the concurrency test.

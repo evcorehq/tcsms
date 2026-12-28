@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/commandapi"
+	"github.com/evcorehq/tcsms/commandapi"
 	"google.golang.org/grpc"
 )
 

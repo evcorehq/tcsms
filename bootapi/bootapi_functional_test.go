@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/bootapi"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/bootapi"
 )
 
 const (

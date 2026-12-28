@@ -1,4 +1,4 @@
-# The container image of the reference CSMS.
+# The container image of tcsms.
 #
 # The build stage compiles a static binary; the final image holds only that
 # binary and the CA certificates.
@@ -10,12 +10,12 @@ COPY go.mod go.sum* ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
-    -o /out/reference-csms ./cmd/reference-csms
+    -o /out/tcsms ./cmd/tcsms
 
 FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=build /out/reference-csms /reference-csms
+COPY --from=build /out/tcsms /tcsms
 USER nonroot:nonroot
 # The operator API (OCPP_OPERATOR_API_LISTEN_ADDRESS) and the Decider service
 # (OCPP_DECIDER_LISTEN_ADDRESS).
 EXPOSE 8081 8082
-ENTRYPOINT ["/reference-csms"]
+ENTRYPOINT ["/tcsms"]

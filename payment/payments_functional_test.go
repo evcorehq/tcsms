@@ -10,7 +10,7 @@ import (
 	"github.com/evcorehq/ocppapi/ocpp21/command"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/payment"
+	"github.com/evcorehq/tcsms/payment"
 	"google.golang.org/grpc"
 )
 

@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	"github.com/evcorehq/ocppapi/ocpp16/events"
-	"github.com/evcorehq/reference-csms/fleet"
+	"github.com/evcorehq/tcsms/fleet"
 )
 
 func ExampleLog() {

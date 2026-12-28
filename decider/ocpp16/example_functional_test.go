@@ -7,13 +7,13 @@ import (
 	"fmt"
 
 	apidecider "github.com/evcorehq/ocppapi/ocpp16/decider"
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/decider"
-	"github.com/evcorehq/reference-csms/decider/ocpp16"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/decider"
+	"github.com/evcorehq/tcsms/decider/ocpp16"
+	"github.com/evcorehq/tcsms/token"
 )
 
-// The engine asks the reference CSMS whether an idTag may charge. A
+// The engine asks tcsms whether an idTag may charge. A
 // program registers the Server on a grpc.Server with
 // apidecider.RegisterDeciderServiceServer; here it is called directly.
 func ExampleServer_Authorize() {

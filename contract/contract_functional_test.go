@@ -23,7 +23,7 @@ import (
 	"time"
 
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/contract"
+	"github.com/evcorehq/tcsms/contract"
 	"golang.org/x/crypto/ocsp"
 )
 

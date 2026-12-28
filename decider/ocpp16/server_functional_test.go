@@ -9,10 +9,10 @@ import (
 
 	apidecider "github.com/evcorehq/ocppapi/ocpp16/decider"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/decider"
-	"github.com/evcorehq/reference-csms/decider/ocpp16"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/decider"
+	"github.com/evcorehq/tcsms/decider/ocpp16"
+	"github.com/evcorehq/tcsms/token"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

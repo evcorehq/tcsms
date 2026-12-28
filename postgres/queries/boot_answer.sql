@@ -1,10 +1,10 @@
 -- name: GetBootAnswer :one
 SELECT status, interval_seconds
-FROM reference_csms.boot_answer
+FROM tcsms.boot_answer
 WHERE station_key = lower(sqlc.arg(station_id)::text);
 
 -- name: PutBootAnswer :exec
-INSERT INTO reference_csms.boot_answer (station_key, status, interval_seconds)
+INSERT INTO tcsms.boot_answer (station_key, status, interval_seconds)
 VALUES (
     lower(sqlc.arg(station_id)::text),
     sqlc.arg(status),

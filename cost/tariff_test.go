@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/cost"
+	"github.com/evcorehq/tcsms/cost"
 )
 
 func TestNewTariff_refuses(t *testing.T) {

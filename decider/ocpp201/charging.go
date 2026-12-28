@@ -8,7 +8,7 @@ import (
 	"github.com/evcorehq/ocppapi/ocpp201/types"
 	messages21 "github.com/evcorehq/ocppapi/ocpp21/messages"
 	types21 "github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/internal/specjson"
+	"github.com/evcorehq/tcsms/internal/specjson"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"

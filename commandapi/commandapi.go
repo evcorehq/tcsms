@@ -12,7 +12,7 @@ import (
 	command16 "github.com/evcorehq/ocppapi/ocpp16/command"
 	command201 "github.com/evcorehq/ocppapi/ocpp201/command"
 	command21 "github.com/evcorehq/ocppapi/ocpp21/command"
-	"github.com/evcorehq/reference-csms/internal/specjson"
+	"github.com/evcorehq/tcsms/internal/specjson"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

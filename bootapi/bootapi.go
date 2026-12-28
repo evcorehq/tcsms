@@ -3,8 +3,8 @@ package bootapi
 import (
 	"net/http"
 
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/internal/httpjson"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/internal/httpjson"
 )
 
 // Path is the pattern of the route, as [http.ServeMux] takes it.

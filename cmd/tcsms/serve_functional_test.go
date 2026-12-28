@@ -15,12 +15,12 @@ import (
 
 	apidecider "github.com/evcorehq/ocppapi/ocpp16/decider"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/decider"
-	"github.com/evcorehq/reference-csms/decider/ocpp16"
-	"github.com/evcorehq/reference-csms/decider/ocpp201"
-	"github.com/evcorehq/reference-csms/decider/ocpp21"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/decider"
+	"github.com/evcorehq/tcsms/decider/ocpp16"
+	"github.com/evcorehq/tcsms/decider/ocpp201"
+	"github.com/evcorehq/tcsms/decider/ocpp21"
+	"github.com/evcorehq/tcsms/token"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -158,8 +158,8 @@ func TestServeStopsOnCancel(t *testing.T) {
 	}
 
 	wants := []string{
-		"reference CSMS started", "api=127.0.0.1:", "decider=127.0.0.1:",
-		"reference CSMS stopped",
+		"tcsms started", "api=127.0.0.1:", "decider=127.0.0.1:",
+		"tcsms stopped",
 	}
 
 	for _, want := range wants {

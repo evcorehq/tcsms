@@ -15,7 +15,7 @@ import (
 	"github.com/evcorehq/ocppapi/admin"
 	"github.com/evcorehq/ocppapi/ocpp201/command"
 	"github.com/evcorehq/ocppapi/ocpp201/types"
-	"github.com/evcorehq/reference-csms/commandapi"
+	"github.com/evcorehq/tcsms/commandapi"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 )

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/evcorehq/reference-csms/payment"
+	"github.com/evcorehq/tcsms/payment"
 )
 
 // The QR code of a station has a one-time password, which the CSMS checks (use

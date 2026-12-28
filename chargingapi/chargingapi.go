@@ -5,8 +5,8 @@ import (
 	"net/http"
 
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/internal/httpjson"
-	"github.com/evcorehq/reference-csms/internal/specjson"
+	"github.com/evcorehq/tcsms/internal/httpjson"
+	"github.com/evcorehq/tcsms/internal/specjson"
 )
 
 // The patterns of the routes, as [http.ServeMux] takes them.

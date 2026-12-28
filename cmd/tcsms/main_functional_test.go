@@ -19,12 +19,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/charging"
-	"github.com/evcorehq/reference-csms/cost"
-	"github.com/evcorehq/reference-csms/payment"
-	"github.com/evcorehq/reference-csms/paymentapi"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/charging"
+	"github.com/evcorehq/tcsms/cost"
+	"github.com/evcorehq/tcsms/payment"
+	"github.com/evcorehq/tcsms/paymentapi"
+	"github.com/evcorehq/tcsms/token"
 )
 
 // lookup returns a getenv function over values, in place of os.Getenv.

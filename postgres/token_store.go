@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/evcorehq/reference-csms/postgres/gen"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/postgres/gen"
+	"github.com/evcorehq/tcsms/token"
 )
 
 // TokenStore is the [token.Store] on the token table. Build it with

@@ -1,6 +1,6 @@
-// Command reference-csms-load creates many stations at once: it adds each one
-// to the evcore OCPP engine, and its card to the token table of the reference
-// CSMS. The engine refuses a station that it does not know, so load the
+// Command tcsms-load creates many stations at once: it adds each one
+// to the evcore OCPP engine, and its card to the token table of tcsms.
+// The engine refuses a station that it does not know, so load the
 // stations before they connect.
 //
 // It reads the stations from its standard input, as a JSON array:
@@ -14,7 +14,7 @@
 // Both members are optional. The command fleet list of vevse, from
 // github.com/evcorehq/virtual-evse, writes this format:
 //
-//	vevse fleet list --profile cp.json --output json | reference-csms-load
+//	vevse fleet list --profile cp.json --output json | tcsms-load
 //
 // A station that the engine already has stays as it is, so the same list can
 // be loaded again. The command stops at the first error.
@@ -32,7 +32,7 @@
 //	                   Optional. A PEM file with the CAs that signed the
 //	                   certificate of the engine's API. It turns on TLS.
 //	OCPP_OPERATOR_API_ADDRESS
-//	                   Optional. The HTTP API of the reference CSMS, as
+//	                   Optional. The HTTP API of tcsms, as
 //	                   host:port. The default is localhost:8081, its own
 //	                   default.
 package main
@@ -52,8 +52,8 @@ import (
 	"syscall"
 
 	"github.com/evcorehq/ocppapi/admin"
-	"github.com/evcorehq/reference-csms/engineapi"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/engineapi"
+	"github.com/evcorehq/tcsms/token"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -61,11 +61,11 @@ import (
 // exitFailure is the exit code when the program fails.
 const exitFailure = 1
 
-// envOperatorAPIAddress is the environment variable with the address of the
-// reference CSMS. Package engineapi reads the settings of the engine's API.
+// envOperatorAPIAddress is the environment variable with the address of tcsms.
+// Package engineapi reads the settings of the engine's API.
 const envOperatorAPIAddress = "OCPP_OPERATOR_API_ADDRESS"
 
-// defaultOperatorAPIAddress is the default port of the reference CSMS, on
+// defaultOperatorAPIAddress is the default port of tcsms, on
 // this host.
 const defaultOperatorAPIAddress = "localhost:8081"
 
@@ -79,8 +79,8 @@ const (
 // maxAnswer bounds the part of a refused answer that an error shows.
 const maxAnswer = 1 << 10
 
-// errRefused reports a card that the reference CSMS did not take.
-var errRefused = errors.New("the reference CSMS refused the card")
+// errRefused reports a card that tcsms did not take.
+var errRefused = errors.New("tcsms refused the card")
 
 // station is one station of the list.
 //
@@ -107,7 +107,7 @@ func main() {
 	stop()
 
 	if err != nil {
-		_, _ = fmt.Fprintln(os.Stderr, "reference-csms-load:", err)
+		_, _ = fmt.Fprintln(os.Stderr, "tcsms-load:", err)
 
 		os.Exit(exitFailure)
 	}

@@ -190,7 +190,7 @@ package's number counts only its own tests: test code beside the code.
 | Package category | Floor |
 | --- | --- |
 | Primitive libraries (types, messages, OCPP-J, ocppws, ocppcore, ocppapi, testkit) | 90% |
-| Engine and tools (ocpp, ocpp16, ocpp201, ocpp21, ocppgateway, reference-csms, ocpp-conformance, octane, virtual-evse) | 70% |
+| Engine and tools (ocpp, ocpp16, ocpp201, ocpp21, ocppgateway, tcsms, ocpp-conformance, octane, virtual-evse) | 70% |
 | Binaries (`cmd/*`) | 50% |
 
 An obligations registry (a table with its own test) lists every serialized
@@ -217,13 +217,13 @@ CI runs the same commands. Run `make check` before pushing.
 
 ## This repository
 
-- Category: engine and tools. Coverage floor: 70%; `cmd/reference-csms`
+- Category: engine and tools. Coverage floor: 70%; `cmd/tcsms`
   50%.
 - Levels: unit, functional and integration. End-to-end: none here; Octane
   stories, run by `ocpp-conformance`, drive the engine with this CSMS
   behind it.
 - Unit tests: `token` (the in-memory store is the code under test, not a
-  fake), the settings of `cmd/reference-csms`, and the screens of
+  fake), the settings of `cmd/tcsms`, and the screens of
   `internal/tui`, whose lines must all have the width of the terminal.
 - Functional tests:
   - `decider/decider_functional_test.go`: the Decider on the in-memory
@@ -231,9 +231,9 @@ CI runs the same commands. Run `make check` before pushing.
   - `postgres/migrate_functional_test.go`: the embedded
     migrations are the released ones, and `Migrate` reports a closed
     database.
-  - `cmd/reference-csms/main_functional_test.go`: the program fails to
+  - `cmd/tcsms/main_functional_test.go`: the program fails to
     start when no database answers (a refused loopback connection).
-  - `cmd/reference-csms/serve_functional_test.go`: the token API and the
+  - `cmd/tcsms/serve_functional_test.go`: the token API and the
     Decider service start, both read one token table, stop when the
     context ends, and every error of a service that cannot serve or stop
     comes back.
@@ -258,9 +258,9 @@ CI runs the same commands. Run `make check` before pushing.
   - `internal/tui/tokens_functional_test.go`: the Tokens screen on the real
     token API and the in-memory store: add, change and delete a token,
     accept a refused idTag, and a failing API.
-  - `cmd/reference-csms-tui/main_functional_test.go`: the program shows an
+  - `cmd/tcsms-tui/main_functional_test.go`: the program shows an
     event of a gRPC server and quits on `q`, with a pipe for a terminal.
-  - `cmd/reference-csms-load/main_functional_test.go`: the program loads a
+  - `cmd/tcsms-load/main_functional_test.go`: the program loads a
     list twice into a gRPC server and the real token API, and names the
     cause of each failure.
 - Integration tests, on PostgreSQL 19 from `testdb`:
@@ -272,15 +272,15 @@ CI runs the same commands. Run `make check` before pushing.
     rules of `token.Store` (the shared checks of
     `internal/testutil/storetest`), and the table's CHECK constraints
     refuse what the token rules forbid.
-  - `cmd/reference-csms/main_postgres_integration_test.go`: the program
+  - `cmd/tcsms/main_postgres_integration_test.go`: the program
     migrates a real database, starts, stores and reads a token through
     the token API, authorizes it through the Decider service over gRPC,
     gets 503 for an operator command while no engine answers, and stops
     on cancel.
-- `testmain_test.go` in `postgres` and `cmd/reference-csms` builds the
+- `testmain_test.go` in `postgres` and `cmd/tcsms` builds the
   template with `postgres.Migrate`, the function the program runs on start.
   The migration tests that need an empty database drop the schema
-  `reference_csms` from their clone first.
+  `tcsms` from their clone first.
 - `internal/testutil` holds test helpers and has no floor: `storetest`
   (the checks every `token.Store` must pass) and `pgtest` (the URL of a
   `testdb` database, for code that reads `OCPP_DATABASE_URL`).
@@ -293,5 +293,5 @@ CI runs the same commands. Run `make check` before pushing.
   terminal UI shows texts that a Charge Point chose.
 - Benchmarks: none. No named hot path lives here yet.
 - Race tests: `token.TestMemoryStoreConcurrent` (the in-memory store).
-- Exceptions: `main` of `cmd/reference-csms` (signal handling and exit)
+- Exceptions: `main` of `cmd/tcsms` (signal handling and exit)
   has no test; the 50% floor of `cmd/*` covers it.

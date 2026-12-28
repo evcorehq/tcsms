@@ -9,13 +9,13 @@ import (
 	apidecider "github.com/evcorehq/ocppapi/ocpp21/decider"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/decider"
-	"github.com/evcorehq/reference-csms/decider/ocpp21"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/decider"
+	"github.com/evcorehq/tcsms/decider/ocpp21"
+	"github.com/evcorehq/tcsms/token"
 )
 
-// The engine asks the reference CSMS whether an idToken may charge. A program
+// The engine asks tcsms whether an idToken may charge. A program
 // registers the Server on a grpc.Server with
 // apidecider.RegisterDeciderServiceServer; here it is called directly.
 func ExampleServer_Authorize() {

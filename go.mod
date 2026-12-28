@@ -1,4 +1,4 @@
-module github.com/evcorehq/reference-csms
+module github.com/evcorehq/tcsms
 
 go 1.26.0
 

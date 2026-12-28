@@ -1,4 +1,4 @@
-// Package ocpp21 serves the Decider of the reference CSMS to the engine, on
+// Package ocpp21 serves the Decider of tcsms to the engine, on
 // the OCPP 2.1 Decider API of github.com/evcorehq/ocppapi.
 //
 // [Server] implements the DeciderService. The engine calls it for the
@@ -30,7 +30,7 @@
 //     Rejected (A02.FR.12).
 //   - GetCertificateStatus: the OCSP response (M06.FR.03).
 //   - Get15118EVCertificate: a contract for the EV (M01 and M02).
-//   - DataTransfer: UnknownVendorId, because the reference CSMS implements no
+//   - DataTransfer: UnknownVendorId, because tcsms implements no
 //     vendor extension (P02.FR.06).
 //
 // Each answer needs its own part of [Services]. Without that part the Server

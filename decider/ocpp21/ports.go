@@ -5,7 +5,7 @@ import (
 
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/charging"
+	"github.com/evcorehq/tcsms/charging"
 )
 
 // Sessions holds the running transactions. A charging.Sessions is one.

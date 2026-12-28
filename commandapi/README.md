@@ -1,13 +1,13 @@
 # commandapi
 
 ```go
-import "github.com/evcorehq/reference-csms/commandapi"
+import "github.com/evcorehq/tcsms/commandapi"
 ```
 
-Package commandapi serves the operator commands of the reference CSMS over HTTP.
-An operator, or a test rig that plays the operator, asks the CSMS to send an
-OCPP operation to a station; the CSMS sends it through the Command API of the
-engine (packages github.com/evcorehq/ocppapi/ocpp16/command,
+Package commandapi serves the operator commands of tcsms over HTTP. An operator,
+or a test rig that plays the operator, asks the CSMS to send an OCPP operation
+to a station; the CSMS sends it through the Command API of the engine (packages
+github.com/evcorehq/ocppapi/ocpp16/command,
 github.com/evcorehq/ocppapi/ocpp201/command and
 github.com/evcorehq/ocppapi/ocpp21/command) and returns the station's answer.
 
@@ -42,8 +42,8 @@ Commands to one station run one after the other, as the engine sends them.
 
 The package reference also explains:
 
-- [The limit of a list](https://pkg.go.dev/github.com/evcorehq/reference-csms/commandapi#hdr-The_limit_of_a_list)
-- [Errors](https://pkg.go.dev/github.com/evcorehq/reference-csms/commandapi#hdr-Errors)
+- [The limit of a list](https://pkg.go.dev/github.com/evcorehq/tcsms/commandapi#hdr-The_limit_of_a_list)
+- [Errors](https://pkg.go.dev/github.com/evcorehq/tcsms/commandapi#hdr-Errors)
 
 ## Example
 
@@ -63,7 +63,7 @@ import (
 
     "github.com/evcorehq/ocppapi/admin"
     "github.com/evcorehq/ocppapi/ocpp16/command"
-    "github.com/evcorehq/reference-csms/commandapi"
+    "github.com/evcorehq/tcsms/commandapi"
     "google.golang.org/grpc"
     "google.golang.org/grpc/credentials/insecure"
 )
@@ -158,10 +158,10 @@ Output:
 
 | Name | What it is |
 | --- | --- |
-| [`NewHandler`](https://pkg.go.dev/github.com/evcorehq/reference-csms/commandapi#NewHandler) | NewHandler returns an http.Handler that serves the operator commands through engine, a connection to the APIs of the engine (package engineapi). |
+| [`NewHandler`](https://pkg.go.dev/github.com/evcorehq/tcsms/commandapi#NewHandler) | NewHandler returns an http.Handler that serves the operator commands through engine, a connection to the APIs of the engine (package engineapi). |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/commandapi).
-This package is part of [`reference-csms`](../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/commandapi).
+This package is part of [`tcsms`](../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._

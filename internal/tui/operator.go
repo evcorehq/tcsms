@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/evcorehq/reference-csms/tokenapi"
+	"github.com/evcorehq/tcsms/tokenapi"
 )
 
 const (
@@ -21,7 +21,7 @@ const (
 	maxAnswer = 1 << 20
 )
 
-// Operator is a client of the HTTP API of the reference CSMS. Build it with
+// Operator is a client of the HTTP API of tcsms. Build it with
 // [NewOperator].
 type Operator struct {
 	address string
@@ -54,7 +54,7 @@ func (o *Operator) do(method, path, body string) (string, error) {
 
 	response, err := o.client.Do(request)
 	if err != nil {
-		return "", fmt.Errorf("reference CSMS: %w", err)
+		return "", fmt.Errorf("tcsms: %w", err)
 	}
 
 	defer func() { _ = response.Body.Close() }()

@@ -10,7 +10,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/evcorehq/reference-csms/fleet"
+	"github.com/evcorehq/tcsms/fleet"
 )
 
 // rest runs the frames of the motion until everything is still.

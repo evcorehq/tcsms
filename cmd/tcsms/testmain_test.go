@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/postgres"
+	"github.com/evcorehq/tcsms/postgres"
 	"github.com/evcorehq/testkit/testdb"
 )
 

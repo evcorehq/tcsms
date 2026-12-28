@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/internal/testutil/storetest"
-	"github.com/evcorehq/reference-csms/postgres"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/internal/testutil/storetest"
+	"github.com/evcorehq/tcsms/postgres"
+	"github.com/evcorehq/tcsms/token"
 	"github.com/evcorehq/testkit/testdb"
 )
 
@@ -79,13 +79,13 @@ func TestTokenStoreBadRows(t *testing.T) {
 	t.Parallel()
 
 	for _, row := range []string{
-		"INSERT INTO reference_csms.token (id, status) VALUES ('', 'Accepted')",
-		"INSERT INTO reference_csms.token (id, status) VALUES ('a', 'Unknown')",
+		"INSERT INTO tcsms.token (id, status) VALUES ('', 'Accepted')",
+		"INSERT INTO tcsms.token (id, status) VALUES ('a', 'Unknown')",
 	} {
 		store, conn := newStore(t)
 
 		_, err := conn.ExecContext(t.Context(),
-			"ALTER TABLE reference_csms.token DROP CONSTRAINT token_id_check, "+
+			"ALTER TABLE tcsms.token DROP CONSTRAINT token_id_check, "+
 				"DROP CONSTRAINT token_status_check; "+row,
 		)
 		if err != nil {
@@ -105,8 +105,8 @@ func TestTokenStoreBadRowGet(t *testing.T) {
 	store, conn := newStore(t)
 
 	_, err := conn.ExecContext(t.Context(),
-		"ALTER TABLE reference_csms.token DROP CONSTRAINT token_status_check; "+
-			"INSERT INTO reference_csms.token (id, status) "+
+		"ALTER TABLE tcsms.token DROP CONSTRAINT token_status_check; "+
+			"INSERT INTO tcsms.token (id, status) "+
 			"VALUES ('a', 'Unknown')",
 	)
 	if err != nil {
@@ -125,7 +125,7 @@ func TestTokenStoreDatabaseErrors(t *testing.T) {
 	ctx := t.Context()
 	store, conn := newStore(t)
 
-	_, err := conn.ExecContext(ctx, "DROP TABLE reference_csms.token")
+	_, err := conn.ExecContext(ctx, "DROP TABLE tcsms.token")
 	if err != nil {
 		t.Fatalf(setupFailed, err)
 	}

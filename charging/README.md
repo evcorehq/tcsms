@@ -1,11 +1,11 @@
 # charging
 
 ```go
-import "github.com/evcorehq/reference-csms/charging"
+import "github.com/evcorehq/tcsms/charging"
 ```
 
-Package charging keeps what the reference CSMS must know about the running
-transactions of OCPP 2.0.1 and 2.1, and gives the answers that depend on it:
+Package charging keeps what tcsms must know about the running transactions of
+OCPP 2.0.1 and 2.1, and gives the answers that depend on it:
 
 - The limit of a transaction in cost, energy, time or state of charge (use case
   E16), from the operator, a prepaid card (C17) or a payment (C24 and C25). The
@@ -54,15 +54,15 @@ the station did not report this limit in TxCtrlr.SupportedLimits
 
 | Name | What it is |
 | --- | --- |
-| [`Driver`](https://pkg.go.dev/github.com/evcorehq/reference-csms/charging#Driver) | Driver is what the CSMS knows about the idToken of an event. |
-| [`Sessions`](https://pkg.go.dev/github.com/evcorehq/reference-csms/charging#Sessions) | Sessions holds the running transactions of the stations of OCPP 2.0.1 and 2.1. |
-| [`New`](https://pkg.go.dev/github.com/evcorehq/reference-csms/charging#New) | New returns a Sessions that sends its charging profiles through engine, a connection to the APIs of the engine. |
-| [`ErrLimitNotSupported`](https://pkg.go.dev/github.com/evcorehq/reference-csms/charging#ErrLimitNotSupported) | ErrLimitNotSupported says that the station did not report a limit in the variable SupportedLimits of its TxCtrlr. |
+| [`Driver`](https://pkg.go.dev/github.com/evcorehq/tcsms/charging#Driver) | Driver is what the CSMS knows about the idToken of an event. |
+| [`Sessions`](https://pkg.go.dev/github.com/evcorehq/tcsms/charging#Sessions) | Sessions holds the running transactions of the stations of OCPP 2.0.1 and 2.1. |
+| [`New`](https://pkg.go.dev/github.com/evcorehq/tcsms/charging#New) | New returns a Sessions that sends its charging profiles through engine, a connection to the APIs of the engine. |
+| [`ErrLimitNotSupported`](https://pkg.go.dev/github.com/evcorehq/tcsms/charging#ErrLimitNotSupported) | ErrLimitNotSupported says that the station did not report a limit in the variable SupportedLimits of its TxCtrlr. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/charging).
-This package is part of [`reference-csms`](../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/charging).
+This package is part of [`tcsms`](../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._
 
-[Sessions]: https://pkg.go.dev/github.com/evcorehq/reference-csms/charging#Sessions
+[Sessions]: https://pkg.go.dev/github.com/evcorehq/tcsms/charging#Sessions

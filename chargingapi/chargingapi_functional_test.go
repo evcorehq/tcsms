@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/charging"
-	"github.com/evcorehq/reference-csms/chargingapi"
+	"github.com/evcorehq/tcsms/charging"
+	"github.com/evcorehq/tcsms/chargingapi"
 )
 
 // sessions keeps the last settings.

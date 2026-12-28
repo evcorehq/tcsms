@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/evcorehq/reference-csms/internal/accounts"
-	"github.com/evcorehq/reference-csms/internal/httpjson"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/internal/accounts"
+	"github.com/evcorehq/tcsms/internal/httpjson"
+	"github.com/evcorehq/tcsms/token"
 )
 
 // Token is a token as the API reads and writes it in JSON.

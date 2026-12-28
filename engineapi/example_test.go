@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	"github.com/evcorehq/ocppapi/ocpp16/command"
-	"github.com/evcorehq/reference-csms/engineapi"
+	"github.com/evcorehq/tcsms/engineapi"
 )
 
 // A program usually passes os.Getenv. This example passes a fixed map.

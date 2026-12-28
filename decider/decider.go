@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/token"
 )
 
 // ErrUnknownToken is returned by [Decider.Authorize] when the token table
@@ -19,7 +19,7 @@ import (
 // this error to its own status.
 var ErrUnknownToken = errors.New("decider: unknown token")
 
-// Decider gives the business answers of the reference CSMS. Build it with
+// Decider gives the business answers of tcsms. Build it with
 // [New]. It is safe for concurrent use when its stores are.
 type Decider struct {
 	tokens token.Store

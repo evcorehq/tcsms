@@ -21,7 +21,7 @@ import (
 
 	"github.com/evcorehq/ocppapi/admin"
 	"github.com/evcorehq/ocppapi/ocpp16/command"
-	"github.com/evcorehq/reference-csms/renewal"
+	"github.com/evcorehq/tcsms/renewal"
 	"google.golang.org/grpc"
 )
 

@@ -9,7 +9,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/evcorehq/reference-csms/fleet"
+	"github.com/evcorehq/tcsms/fleet"
 	"google.golang.org/grpc/status"
 )
 
@@ -162,7 +162,7 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m *Model) View() tea.View {
 	view := tea.NewView(m.render())
 	view.AltScreen = true
-	view.WindowTitle = "reference CSMS"
+	view.WindowTitle = "tcsms"
 
 	return view
 }
@@ -453,7 +453,7 @@ func (m *Model) tabs() string {
 // header returns the name, the screens, the engine and the state of the
 // stream.
 func (m *Model) header() string {
-	left := " " + m.colors.title.Render("⚡ reference CSMS") + "  "
+	left := " " + m.colors.title.Render("⚡ tcsms") + "  "
 	tabs := m.tabs()
 	now := "  " + m.colors.strong.Render(clock(m.moment())) + " "
 	right := m.linkText(" engine "+clean(m.engine)+"  ") + now

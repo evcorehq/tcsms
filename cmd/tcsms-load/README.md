@@ -1,13 +1,12 @@
-# reference-csms-load
+# tcsms-load
 
 ```sh
-go install github.com/evcorehq/reference-csms/cmd/reference-csms-load@latest
+go install github.com/evcorehq/tcsms/cmd/tcsms-load@latest
 ```
 
-Command reference-csms-load creates many stations at once: it adds each one to
-the evcore OCPP engine, and its card to the token table of the reference CSMS.
-The engine refuses a station that it does not know, so load the stations before
-they connect.
+Command tcsms-load creates many stations at once: it adds each one to the evcore
+OCPP engine, and its card to the token table of tcsms. The engine refuses a
+station that it does not know, so load the stations before they connect.
 
 It reads the stations from its standard input, as a JSON array:
 
@@ -23,7 +22,7 @@ are optional. The command fleet list of vevse, from
 github.com/evcorehq/virtual-evse, writes this format:
 
 ```text
-vevse fleet list --profile cp.json --output json | reference-csms-load
+vevse fleet list --profile cp.json --output json | tcsms-load
 ```
 
 A station that the engine already has stays as it is, so the same list can be
@@ -43,12 +42,12 @@ OCPP_ENGINE_API_CA_FILE
                    Optional. A PEM file with the CAs that signed the
                    certificate of the engine's API. It turns on TLS.
 OCPP_OPERATOR_API_ADDRESS
-                   Optional. The HTTP API of the reference CSMS, as
+                   Optional. The HTTP API of tcsms, as
                    host:port. The default is localhost:8081, its own
                    default.
 ```
 
-This package is part of [`reference-csms`](../../README.md).
+This package is part of [`tcsms`](../../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._

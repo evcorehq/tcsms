@@ -1,7 +1,7 @@
 # storetest
 
 ```go
-import "github.com/evcorehq/reference-csms/internal/testutil/storetest"
+import "github.com/evcorehq/tcsms/internal/testutil/storetest"
 ```
 
 Only this module can import this package.
@@ -13,13 +13,13 @@ interface. Each Store implementation runs [Run] in its tests.
 
 | Name | What it is |
 | --- | --- |
-| [`Run`](https://pkg.go.dev/github.com/evcorehq/reference-csms/internal/testutil/storetest#Run) | Run checks store, which must be empty. |
-| [`RunBoot`](https://pkg.go.dev/github.com/evcorehq/reference-csms/internal/testutil/storetest#RunBoot) | RunBoot checks that store, which must be empty, keeps the rules of the boot.Store interface. |
+| [`Run`](https://pkg.go.dev/github.com/evcorehq/tcsms/internal/testutil/storetest#Run) | Run checks store, which must be empty. |
+| [`RunBoot`](https://pkg.go.dev/github.com/evcorehq/tcsms/internal/testutil/storetest#RunBoot) | RunBoot checks that store, which must be empty, keeps the rules of the boot.Store interface. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/internal/testutil/storetest).
-This package is part of [`reference-csms`](../../../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/internal/testutil/storetest).
+This package is part of [`tcsms`](../../../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._
 
-[Run]: https://pkg.go.dev/github.com/evcorehq/reference-csms/internal/testutil/storetest#Run
+[Run]: https://pkg.go.dev/github.com/evcorehq/tcsms/internal/testutil/storetest#Run

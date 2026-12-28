@@ -3,7 +3,7 @@ package storetest
 import (
 	"testing"
 
-	"github.com/evcorehq/reference-csms/boot"
+	"github.com/evcorehq/tcsms/boot"
 )
 
 // RunBoot checks that store, which must be empty, keeps the rules of the

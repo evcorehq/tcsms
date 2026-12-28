@@ -1,11 +1,11 @@
 # ocpp16
 
 ```go
-import "github.com/evcorehq/reference-csms/decider/ocpp16"
+import "github.com/evcorehq/tcsms/decider/ocpp16"
 ```
 
-Package ocpp16 serves the Decider of the reference CSMS to the engine, on the
-OCPP 1.6 Decider API of github.com/evcorehq/ocppapi.
+Package ocpp16 serves the Decider of tcsms to the engine, on the OCPP 1.6
+Decider API of github.com/evcorehq/ocppapi.
 
 [Server] implements the DeciderService. The engine calls it for the business
 answers of the Central System, and the Server gives them:
@@ -17,8 +17,8 @@ answers of the Central System, and the Server gives them:
 - Authorize, StartTransaction and StopTransaction: idTagInfo with the status and
   the parentIdTag of the idTag in the token table. An idTag the table does not
   hold is Invalid: OCPP 1.6 has no status Unknown (section 7.2).
-- DataTransfer: UnknownVendorId, because the reference CSMS implements no vendor
-  extension (section 4.3).
+- DataTransfer: UnknownVendorId, because tcsms implements no vendor extension
+  (section 4.3).
 - SignCertificate: Accepted when the [Signer] accepts the request, and Rejected
   otherwise or without a Signer (OCPP 1.6 Security Whitepaper, use cases A02 and
   A03).
@@ -30,9 +30,9 @@ CALLERROR InternalError, and the Charge Point retries its transaction messages
 
 ## Example
 
-The engine asks the reference CSMS whether an idTag may charge. A program
-registers the Server on a grpc.Server with
-apidecider.RegisterDeciderServiceServer; here it is called directly.
+The engine asks tcsms whether an idTag may charge. A program registers the
+Server on a grpc.Server with apidecider.RegisterDeciderServiceServer; here it is
+called directly.
 
 ```go
 ctx := context.Background()
@@ -74,15 +74,15 @@ FFFFFFFF AUTHORIZATION_STATUS_INVALID
 
 | Name | What it is |
 | --- | --- |
-| [`Server`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp16#Server) | Server is the DeciderService of OCPP 1.6 on a decider.Decider. |
-| [`NewServer`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp16#NewServer) | NewServer returns a Server that answers from dec, and gives the Certificate Signing Requests to signer. |
-| [`Signer`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp16#Signer) | Signer gets the Certificate Signing Requests of the Charge Points signed. |
+| [`Server`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp16#Server) | Server is the DeciderService of OCPP 1.6 on a decider.Decider. |
+| [`NewServer`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp16#NewServer) | NewServer returns a Server that answers from dec, and gives the Certificate Signing Requests to signer. |
+| [`Signer`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp16#Signer) | Signer gets the Certificate Signing Requests of the Charge Points signed. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp16).
-This package is part of [`reference-csms`](../../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp16).
+This package is part of [`tcsms`](../../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._
 
-[Server]: https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp16#Server
-[Signer]: https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp16#Signer
+[Server]: https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp16#Server
+[Signer]: https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp16#Signer

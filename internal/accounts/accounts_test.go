@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/internal/accounts"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/internal/accounts"
+	"github.com/evcorehq/tcsms/token"
 )
 
 func TestRead(t *testing.T) {

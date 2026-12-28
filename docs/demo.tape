@@ -2,8 +2,8 @@
 #
 #   vhs docs/demo.tape
 #
-# It needs reference-csms-tui in the PATH, and an engine and a reference
-# CSMS at the addresses in OCPP_ENGINE_API_ADDRESS and
+# It needs tcsms-tui in the PATH, and an engine and a tcsms at the
+# addresses in OCPP_ENGINE_API_ADDRESS and
 # OCPP_OPERATOR_API_ADDRESS, with the token in OCPP_ENGINE_API_TOKEN.
 Output docs/demo.gif
 
@@ -17,7 +17,7 @@ Set Theme { "background": "#0e141f", "foreground": "#d5dcea", "cursor": "#5fd7e0
 Env COLORTERM "truecolor"
 
 Hide
-Type "clear; reference-csms-tui"
+Type "clear; tcsms-tui"
 Enter
 Sleep 3s
 Show

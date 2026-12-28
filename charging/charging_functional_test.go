@@ -16,7 +16,7 @@ import (
 	"github.com/evcorehq/ocppapi/ocpp21/command"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/charging"
+	"github.com/evcorehq/tcsms/charging"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 )

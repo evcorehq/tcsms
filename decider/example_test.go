@@ -7,9 +7,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/decider"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/decider"
+	"github.com/evcorehq/tcsms/token"
 )
 
 func ExampleDecider_Authorize() {

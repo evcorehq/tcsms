@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/token"
-	"github.com/evcorehq/reference-csms/tokenapi"
+	"github.com/evcorehq/tcsms/token"
+	"github.com/evcorehq/tcsms/tokenapi"
 )
 
 // The paths and bodies of the tests.
