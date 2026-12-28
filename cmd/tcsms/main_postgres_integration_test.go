@@ -15,8 +15,8 @@ import (
 
 	apidecider "github.com/evcorehq/ocppapi/ocpp16/decider"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
-	"github.com/evcorehq/reference-csms/engineapi"
-	"github.com/evcorehq/reference-csms/internal/testutil/pgtest"
+	"github.com/evcorehq/tcsms/engineapi"
+	"github.com/evcorehq/tcsms/internal/testutil/pgtest"
 	"github.com/evcorehq/testkit/testdb"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -29,8 +29,8 @@ const startTimeout = 30 * time.Second
 const oneResult = 1
 
 const (
-	started = "reference CSMS started"
-	stopped = "reference CSMS stopped"
+	started = "tcsms started"
+	stopped = "tcsms stopped"
 )
 
 // getenvOf returns a getenv function over values, in place of os.Getenv.

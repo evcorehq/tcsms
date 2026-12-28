@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcorehq/reference-csms/fleet"
+	"github.com/evcorehq/tcsms/fleet"
 )
 
 func TestResample(t *testing.T) {

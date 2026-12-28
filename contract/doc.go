@@ -1,5 +1,5 @@
 // Package contract serves the contracts of EV drivers for ISO 15118 (Plug &
-// Charge) in the reference CSMS.
+// Charge) in tcsms.
 //
 // [Checker] checks the contract certificate of an AuthorizeRequest (use case
 // C07), and gets the status of a certificate for a station (M06). It asks the

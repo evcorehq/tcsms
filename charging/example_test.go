@@ -6,7 +6,7 @@ import (
 	"fmt"
 
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/charging"
+	"github.com/evcorehq/tcsms/charging"
 )
 
 // A station gets only the limits that it reported in TxCtrlr.SupportedLimits

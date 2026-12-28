@@ -1,7 +1,7 @@
 # pgtest
 
 ```go
-import "github.com/evcorehq/reference-csms/internal/testutil/pgtest"
+import "github.com/evcorehq/tcsms/internal/testutil/pgtest"
 ```
 
 Only this module can import this package.
@@ -18,10 +18,10 @@ container (docs/testing.md section 5).
 
 | Name | What it is |
 | --- | --- |
-| [`URL`](https://pkg.go.dev/github.com/evcorehq/reference-csms/internal/testutil/pgtest#URL) | URL returns the URL of the database that db is connected to, with the user and password of the connection. |
+| [`URL`](https://pkg.go.dev/github.com/evcorehq/tcsms/internal/testutil/pgtest#URL) | URL returns the URL of the database that db is connected to, with the user and password of the connection. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/internal/testutil/pgtest).
-This package is part of [`reference-csms`](../../../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/internal/testutil/pgtest).
+This package is part of [`tcsms`](../../../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._

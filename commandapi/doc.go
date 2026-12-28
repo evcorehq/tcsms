@@ -1,4 +1,4 @@
-// Package commandapi serves the operator commands of the reference CSMS
+// Package commandapi serves the operator commands of tcsms
 // over HTTP. An operator, or a test rig that plays the operator, asks the
 // CSMS to send an OCPP operation to a station; the CSMS sends it through the
 // Command API of the engine (packages

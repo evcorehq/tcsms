@@ -1,7 +1,7 @@
 # boot
 
 ```go
-import "github.com/evcorehq/reference-csms/boot"
+import "github.com/evcorehq/tcsms/boot"
 ```
 
 Package boot keeps the answer that the operator wants a station to get when it
@@ -52,22 +52,22 @@ Accepted 60
 
 | Name | What it is |
 | --- | --- |
-| [`Answer`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#Answer) | Answer is what a station gets when it boots. |
-| [`Default`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#Default) | Default returns the Answer of a station that has none of its own: Accepted, with a heartbeat interval of 60 seconds. |
-| [`NewAnswer`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#NewAnswer) | NewAnswer returns the Answer with status and interval, or an error that wraps ErrInvalidStatus or ErrInvalidInterval. |
-| [`MemoryStore`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#MemoryStore) | MemoryStore is a Store that keeps the answers in memory. |
-| [`Status`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#Status) | Status is the registration status of a station. |
-| [`StatusAccepted`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#StatusAccepted) | StatusAccepted: the CSMS accepts the station. |
-| [`StatusPending`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#StatusPending) | StatusPending: the CSMS is not ready to accept the station. |
-| [`StatusRejected`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#StatusRejected) | StatusRejected: the CSMS does not accept the station. |
-| [`Store`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#Store) | Store keeps the answers. |
-| [`ErrInvalidStatus`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#ErrInvalidStatus) | ErrInvalidStatus is returned for a Status that no spec defines. |
-| [`ErrInvalidInterval`](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#ErrInvalidInterval) | ErrInvalidInterval is returned for a negative interval. |
+| [`Answer`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#Answer) | Answer is what a station gets when it boots. |
+| [`Default`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#Default) | Default returns the Answer of a station that has none of its own: Accepted, with a heartbeat interval of 60 seconds. |
+| [`NewAnswer`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#NewAnswer) | NewAnswer returns the Answer with status and interval, or an error that wraps ErrInvalidStatus or ErrInvalidInterval. |
+| [`MemoryStore`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#MemoryStore) | MemoryStore is a Store that keeps the answers in memory. |
+| [`Status`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#Status) | Status is the registration status of a station. |
+| [`StatusAccepted`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#StatusAccepted) | StatusAccepted: the CSMS accepts the station. |
+| [`StatusPending`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#StatusPending) | StatusPending: the CSMS is not ready to accept the station. |
+| [`StatusRejected`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#StatusRejected) | StatusRejected: the CSMS does not accept the station. |
+| [`Store`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#Store) | Store keeps the answers. |
+| [`ErrInvalidStatus`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#ErrInvalidStatus) | ErrInvalidStatus is returned for a Status that no spec defines. |
+| [`ErrInvalidInterval`](https://pkg.go.dev/github.com/evcorehq/tcsms/boot#ErrInvalidInterval) | ErrInvalidInterval is returned for a negative interval. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/boot).
-This package is part of [`reference-csms`](../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/boot).
+This package is part of [`tcsms`](../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._
 
-[Default]: https://pkg.go.dev/github.com/evcorehq/reference-csms/boot#Default
+[Default]: https://pkg.go.dev/github.com/evcorehq/tcsms/boot#Default

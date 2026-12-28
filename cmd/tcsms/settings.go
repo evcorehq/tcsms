@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/evcorehq/reference-csms/engineapi"
+	"github.com/evcorehq/tcsms/engineapi"
 )
 
 // The names of the environment variables that hold the settings.
@@ -53,7 +53,7 @@ var errHalfV2GCA = errors.New(
 		" go together: set both, or neither",
 )
 
-// settings are the settings of the reference CSMS. Each one changes
+// settings are the settings of tcsms. Each one changes
 // infrastructure only.
 type settings struct {
 	// DatabaseURL is OCPP_DATABASE_URL.

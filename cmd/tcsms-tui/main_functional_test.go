@@ -11,7 +11,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/evcorehq/ocppapi/ocpp16/events"
-	"github.com/evcorehq/reference-csms/engineapi"
+	"github.com/evcorehq/tcsms/engineapi"
 	"google.golang.org/grpc"
 )
 

@@ -1,4 +1,4 @@
-// Package ocpp201 serves the Decider of the reference CSMS to the engine, on
+// Package ocpp201 serves the Decider of tcsms to the engine, on
 // the OCPP 2.0.1 Decider API of github.com/evcorehq/ocppapi.
 //
 // [Server] implements the DeciderService. The engine calls it for the
@@ -14,7 +14,7 @@
 //   - TransactionEvent with eventType Updated or Ended: the running or the
 //     final cost in totalCost, when it is known (I02.FR.01 and I03.FR.02,
 //     package cost).
-//   - DataTransfer: UnknownVendorId, because the reference CSMS implements no
+//   - DataTransfer: UnknownVendorId, because tcsms implements no
 //     vendor extension (P02.FR.06).
 //   - SignCertificate: Accepted when package renewal accepts the request
 //     (A02.FR.11). Without a Certificate Authority for the certificateType,

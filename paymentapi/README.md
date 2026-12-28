@@ -1,7 +1,7 @@
 # paymentapi
 
 ```go
-import "github.com/evcorehq/reference-csms/paymentapi"
+import "github.com/evcorehq/tcsms/paymentapi"
 ```
 
 Package paymentapi is the HTTP side of the ad hoc payments of package payment.
@@ -72,14 +72,14 @@ true
 
 | Name | What it is |
 | --- | --- |
-| [`NewHandler`](https://pkg.go.dev/github.com/evcorehq/reference-csms/paymentapi#NewHandler) | NewHandler returns an http.Handler that serves the three routes on payments. |
-| [`Payments`](https://pkg.go.dev/github.com/evcorehq/reference-csms/paymentapi#Payments) | Payments starts and gives the payments. |
-| [`TerminalPath`](https://pkg.go.dev/github.com/evcorehq/reference-csms/paymentapi#TerminalPath) | TerminalPath is the route of a stand-alone payment terminal. |
-| [`WebPath`](https://pkg.go.dev/github.com/evcorehq/reference-csms/paymentapi#WebPath) | WebPath is the root of the pages behind a QR code. |
-| [`ReceiptPath`](https://pkg.go.dev/github.com/evcorehq/reference-csms/paymentapi#ReceiptPath) | ReceiptPath is the root of the receipts. |
+| [`NewHandler`](https://pkg.go.dev/github.com/evcorehq/tcsms/paymentapi#NewHandler) | NewHandler returns an http.Handler that serves the three routes on payments. |
+| [`Payments`](https://pkg.go.dev/github.com/evcorehq/tcsms/paymentapi#Payments) | Payments starts and gives the payments. |
+| [`TerminalPath`](https://pkg.go.dev/github.com/evcorehq/tcsms/paymentapi#TerminalPath) | TerminalPath is the route of a stand-alone payment terminal. |
+| [`WebPath`](https://pkg.go.dev/github.com/evcorehq/tcsms/paymentapi#WebPath) | WebPath is the root of the pages behind a QR code. |
+| [`ReceiptPath`](https://pkg.go.dev/github.com/evcorehq/tcsms/paymentapi#ReceiptPath) | ReceiptPath is the root of the receipts. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/paymentapi).
-This package is part of [`reference-csms`](../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/paymentapi).
+This package is part of [`tcsms`](../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._

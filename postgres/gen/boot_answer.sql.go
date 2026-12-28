@@ -11,7 +11,7 @@ import (
 
 const getBootAnswer = `-- name: GetBootAnswer :one
 SELECT status, interval_seconds
-FROM reference_csms.boot_answer
+FROM tcsms.boot_answer
 WHERE station_key = lower($1::text)
 `
 
@@ -28,7 +28,7 @@ func (q *Queries) GetBootAnswer(ctx context.Context, stationID string) (GetBootA
 }
 
 const putBootAnswer = `-- name: PutBootAnswer :exec
-INSERT INTO reference_csms.boot_answer (station_key, status, interval_seconds)
+INSERT INTO tcsms.boot_answer (station_key, status, interval_seconds)
 VALUES (
     lower($1::text),
     $2,

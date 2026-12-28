@@ -8,12 +8,13 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
-## [v0.1.0] - 2026-12-28
-
-The first release. The API can change in any version before v1.0.0.
-
 ### ⚠ BREAKING CHANGES
 
+- `reference-csms` is now `tcsms`, in its own repository. The module is
+  `github.com/evcorehq/tcsms`, and the programs are `tcsms`, `tcsms-tui` and
+  `tcsms-load`. The tables live in the PostgreSQL schema `tcsms`. To keep an
+  existing database, run this once before the first start:
+  `ALTER SCHEMA reference_csms RENAME TO tcsms;`.
 - `decider/ocpp201.NewServer` takes a `Services` with the parts of the CSMS that
   give the answers, as the one of OCPP 2.1 does.
 - `contract.Provider` replaces `contract.Offers`, and `decider/ocpp21.Contracts`

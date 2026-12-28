@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/contract"
+	"github.com/evcorehq/tcsms/contract"
 )
 
 // FuzzCheckChain checks the chain of an AuthorizeRequest, which comes from a

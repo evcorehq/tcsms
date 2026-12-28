@@ -1,4 +1,4 @@
-// Package charging keeps what the reference CSMS must know about the running
+// Package charging keeps what tcsms must know about the running
 // transactions of OCPP 2.0.1 and 2.1, and gives the answers that depend on it:
 //
 //   - The limit of a transaction in cost, energy, time or state of charge (use

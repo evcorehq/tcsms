@@ -9,7 +9,7 @@ import (
 	"github.com/evcorehq/ocppapi/ocpp201/data"
 	"github.com/evcorehq/ocppapi/ocpp201/messages"
 	"github.com/evcorehq/ocppapi/ocpp201/types"
-	"github.com/evcorehq/reference-csms/cost"
+	"github.com/evcorehq/tcsms/cost"
 	"google.golang.org/grpc"
 )
 

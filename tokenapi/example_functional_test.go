@@ -10,8 +10,8 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	"github.com/evcorehq/reference-csms/token"
-	"github.com/evcorehq/reference-csms/tokenapi"
+	"github.com/evcorehq/tcsms/token"
+	"github.com/evcorehq/tcsms/tokenapi"
 )
 
 // send sends one request and prints the answer's body.

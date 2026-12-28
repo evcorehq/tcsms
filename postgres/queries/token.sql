@@ -2,11 +2,11 @@
 SELECT
     id, status, coalesce(group_id, '') AS group_id, balance, tariff,
     energy_transfer
-FROM reference_csms.token
+FROM tcsms.token
 WHERE id_key = lower(sqlc.arg(id)::text);
 
 -- name: PutToken :exec
-INSERT INTO reference_csms.token (
+INSERT INTO tcsms.token (
     id, status, group_id, balance, tariff, energy_transfer
 )
 VALUES (
@@ -23,12 +23,12 @@ SET
     energy_transfer = excluded.energy_transfer;
 
 -- name: DeleteToken :execrows
-DELETE FROM reference_csms.token
+DELETE FROM tcsms.token
 WHERE id_key = lower(sqlc.arg(id)::text);
 
 -- name: ListTokens :many
 SELECT
     id, status, coalesce(group_id, '') AS group_id, balance, tariff,
     energy_transfer
-FROM reference_csms.token
+FROM tcsms.token
 ORDER BY id_key;

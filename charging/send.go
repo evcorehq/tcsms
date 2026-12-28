@@ -9,7 +9,7 @@ import (
 	command201 "github.com/evcorehq/ocppapi/ocpp201/command"
 	types201 "github.com/evcorehq/ocppapi/ocpp201/types"
 	"github.com/evcorehq/ocppapi/ocpp21/command"
-	"github.com/evcorehq/reference-csms/internal/specjson"
+	"github.com/evcorehq/tcsms/internal/specjson"
 )
 
 // errRejected reports a station that refused a charging profile.

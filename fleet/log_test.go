@@ -5,7 +5,7 @@ package fleet_test
 import (
 	"testing"
 
-	"github.com/evcorehq/reference-csms/fleet"
+	"github.com/evcorehq/tcsms/fleet"
 )
 
 // The Events API delivers at least once (ocppapi, EventsService).

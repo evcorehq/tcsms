@@ -1,9 +1,9 @@
-// Command reference-csms-tui shows what the evcore OCPP engine does, in the
+// Command tcsms-tui shows what the evcore OCPP engine does, in the
 // terminal: the Charge Points, their connectors and transactions, and each
 // event as it arrives.
 //
 // It reads the engine's Events API and has no database and no server of its
-// own, so it runs beside the reference CSMS or without it. It reads its
+// own, so it runs beside tcsms or without it. It reads its
 // settings from the environment:
 //
 //	OCPP_ENGINE_API_ADDRESS
@@ -17,7 +17,7 @@
 //	                   Optional. A PEM file with the CAs that signed the
 //	                   certificate of the engine's API. It turns on TLS.
 //	OCPP_OPERATOR_API_ADDRESS
-//	                   Optional. The HTTP API of the reference CSMS, as
+//	                   Optional. The HTTP API of tcsms, as
 //	                   host:port, where the commands go. The default is
 //	                   localhost:8081, its own default. Without it, the
 //	                   screens still work.
@@ -39,18 +39,18 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/evcorehq/ocppapi/ocpp16/events"
-	"github.com/evcorehq/reference-csms/engineapi"
-	"github.com/evcorehq/reference-csms/internal/tui"
+	"github.com/evcorehq/tcsms/engineapi"
+	"github.com/evcorehq/tcsms/internal/tui"
 )
 
 // exitFailure is the exit code when the program fails.
 const exitFailure = 1
 
-// envOperatorAPIAddress is the environment variable with the address of the
-// reference CSMS. Package engineapi reads the settings of the engine's API.
+// envOperatorAPIAddress is the environment variable with the address of tcsms.
+// Package engineapi reads the settings of the engine's API.
 const envOperatorAPIAddress = "OCPP_OPERATOR_API_ADDRESS"
 
-// defaultOperatorAPIAddress is the default port of the reference CSMS, on
+// defaultOperatorAPIAddress is the default port of tcsms, on
 // this host.
 const defaultOperatorAPIAddress = "localhost:8081"
 
@@ -64,7 +64,7 @@ func main() {
 	stop()
 
 	if err != nil {
-		_, _ = fmt.Fprintln(os.Stderr, "reference-csms-tui:", err)
+		_, _ = fmt.Fprintln(os.Stderr, "tcsms-tui:", err)
 
 		os.Exit(exitFailure)
 	}

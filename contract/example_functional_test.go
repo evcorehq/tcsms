@@ -9,7 +9,7 @@ import (
 	"net/http/httptest"
 
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
-	"github.com/evcorehq/reference-csms/contract"
+	"github.com/evcorehq/tcsms/contract"
 )
 
 // An EV with two contracts asks for them one after the other (use case M01).

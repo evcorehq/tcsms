@@ -1,5 +1,4 @@
-// Package httpjson reads and writes the JSON bodies of the HTTP API of the
-// reference CSMS.
+// Package httpjson reads and writes the JSON bodies of the HTTP API of tcsms.
 package httpjson
 
 import (

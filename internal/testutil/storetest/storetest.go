@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/token"
 )
 
 // The tokens of the test. The IDs differ in case from the ones the test

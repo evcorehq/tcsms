@@ -12,8 +12,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
-	"github.com/evcorehq/reference-csms/token"
-	"github.com/evcorehq/reference-csms/tokenapi"
+	"github.com/evcorehq/tcsms/token"
+	"github.com/evcorehq/tcsms/tokenapi"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 

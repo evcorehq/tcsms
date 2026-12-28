@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/token"
 )
 
 // tooLong is one character more than a token ID may have.

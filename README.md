@@ -1,11 +1,11 @@
-# reference-csms
+# tcsms
 
-[![CI](https://github.com/evcorehq/reference-csms/actions/workflows/ci.yml/badge.svg)](https://github.com/evcorehq/reference-csms/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/evcorehq/reference-csms.svg)](https://pkg.go.dev/github.com/evcorehq/reference-csms)
-[![Go version](https://img.shields.io/github/go-mod/go-version/evcorehq/reference-csms?logo=go)](#requirements)
+[![CI](https://github.com/evcorehq/tcsms/actions/workflows/ci.yml/badge.svg)](https://github.com/evcorehq/tcsms/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/evcorehq/tcsms.svg)](https://pkg.go.dev/github.com/evcorehq/tcsms)
+[![Go version](https://img.shields.io/github/go-mod/go-version/evcorehq/tcsms?logo=go)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-`reference-csms` is a small CSMS on top of the evcore OCPP engine: a
+`tcsms` is a small CSMS on top of the evcore OCPP engine: a
 Decider with a token table, a token API and operator commands, for OCPP 1.6,
 OCPP 2.0.1 and OCPP 2.1.
 
@@ -20,7 +20,7 @@ Charging Stations and stores only what the protocol needs. It gives no
 business answer of its own: it asks its CSMS through the Decider API.
 Without a Decider, it sends the fallback the spec defines for each message.
 
-`reference-csms` is the smallest CSMS that gives those answers. It keeps a
+`tcsms` is the smallest CSMS that gives those answers. It keeps a
 token table (the idTag of OCPP 1.6, the idToken of OCPP 2.0.1 and 2.1, each
 with an authorization status), answers the engine's Decider calls from it,
 offers a token API to manage the table, and sends operator commands to the
@@ -38,7 +38,7 @@ piece. That proves that the API is enough to build a CSMS on the engine.
 | Offer a token API to add, change, list and remove tokens | Apply an OCPP rule: each rule lives in the types, messages or OCPP-J library of its version |
 | Send operator commands to stations through the engine's Command API | Carry code that exists only for tests: test control lives in [`ocpp-conformance`](https://github.com/evcorehq/ocpp-conformance) |
 
-`reference-csms` is one piece of the evcore OCPP engine. Every piece can be
+`tcsms` is one piece of the evcore OCPP engine. Every piece can be
 used alone, by any project.
 
 ## Requirements
@@ -51,21 +51,21 @@ used alone, by any project.
 Run the program with its database URL. It runs its migrations at start.
 
 ```sh
-go install github.com/evcorehq/reference-csms/cmd/reference-csms@latest
+go install github.com/evcorehq/tcsms/cmd/tcsms@latest
 export OCPP_ENGINE_API_TOKEN=<the OCPP_API_TOKEN of the engine>
-OCPP_DATABASE_URL=postgres://csms:secret@localhost:5432/csms reference-csms
+OCPP_DATABASE_URL=postgres://csms:secret@localhost:5432/csms tcsms
 ```
 
 Or build the container image:
 
 ```sh
-docker build -t reference-csms .
-docker run -p 8081:8081 -p 8082:8082 -e OCPP_ENGINE_API_TOKEN -e OCPP_DATABASE_URL=postgres://csms:secret@db:5432/csms reference-csms
+docker build -t tcsms .
+docker run -p 8081:8081 -p 8082:8082 -e OCPP_ENGINE_API_TOKEN -e OCPP_DATABASE_URL=postgres://csms:secret@db:5432/csms tcsms
 ```
 
 | Setting | Required | Purpose |
 | --- | --- | --- |
-| `OCPP_DATABASE_URL` | Yes | The PostgreSQL 19 database. The tables live in the schema `reference_csms`, so the engine's database can hold them |
+| `OCPP_DATABASE_URL` | Yes | The PostgreSQL 19 database. The tables live in the schema `tcsms`, so the engine's database can hold them |
 | `OCPP_OPERATOR_API_LISTEN_ADDRESS` | No | Where the HTTP API listens (the token API, the boot answers and the operator commands), as `host:port`. Default `:8081`: the engine's API takes `:8080` and its gateway `:9000`, so the three programs can run on one host |
 | `OCPP_ENGINE_API_ADDRESS` | No | The engine's API (gRPC), where the operator commands go, as `host:port`. Default `localhost:8080`, the engine's own default |
 | `OCPP_ENGINE_API_TOKEN` | Yes | The token of the engine's API: the same value as the engine's `OCPP_API_TOKEN` |
@@ -81,15 +81,15 @@ docker run -p 8081:8081 -p 8082:8082 -e OCPP_ENGINE_API_TOKEN -e OCPP_DATABASE_U
 
 ### Load many stations
 
-The engine refuses a station that it does not know. `reference-csms-load`
+The engine refuses a station that it does not know. `tcsms-load`
 creates the stations of a list in the engine, and accepts their cards in the
 token table. A fleet of [virtual-evse](https://github.com/evcorehq/virtual-evse)
 writes its list:
 
 ```sh
-go install github.com/evcorehq/reference-csms/cmd/reference-csms-load@latest
+go install github.com/evcorehq/tcsms/cmd/tcsms-load@latest
 export OCPP_ENGINE_API_TOKEN=<token>
-vevse fleet list --profile cp.json --output json | reference-csms-load
+vevse fleet list --profile cp.json --output json | tcsms-load
 ```
 
 It uses `OCPP_ENGINE_API_ADDRESS`, `OCPP_ENGINE_API_CA_FILE` and
@@ -98,10 +98,10 @@ already has stay as they are.
 
 ### Terminal UI
 
-`reference-csms-tui` shows what the engine does, in the terminal: the Charge
+`tcsms-tui` shows what the engine does, in the terminal: the Charge
 Points, their connectors, the power of the fleet and each event as it
 arrives. It reads the engine's Events API and needs no database, so it runs
-beside the reference CSMS or without it.
+beside tcsms or without it.
 
 ![A tour of the screens: the fleet, a station, its conversation, a command, the tokens and a replay](docs/demo.gif)
 
@@ -109,8 +109,8 @@ The demo shows a simulated fleet. [`docs/demo.tape`](docs/demo.tape) records
 it with [VHS](https://github.com/charmbracelet/vhs).
 
 ```sh
-go install github.com/evcorehq/reference-csms/cmd/reference-csms-tui@latest
-OCPP_ENGINE_API_ADDRESS=localhost:8080 OCPP_ENGINE_API_TOKEN=<token> reference-csms-tui
+go install github.com/evcorehq/tcsms/cmd/tcsms-tui@latest
+OCPP_ENGINE_API_ADDRESS=localhost:8080 OCPP_ENGINE_API_TOKEN=<token> tcsms-tui
 ```
 
 The Fleet screen has a card for each Charge Point, with the status of each
@@ -151,7 +151,7 @@ The terminal needs 80 by 24 cells or more.
 | `?` | Show the keys |
 | `q` | Quit |
 
-The commands and the token changes go to the HTTP API of the reference CSMS at
+The commands and the token changes go to the HTTP API of tcsms at
 `OCPP_OPERATOR_API_ADDRESS`, `localhost:8081` by default. Without it, the
 other screens still work.
 
@@ -185,8 +185,8 @@ What runs today:
 | Operator commands | [`commandapi`](commandapi) | `POST /stations/{id}/commands/{action}` with the spec's request payload: the operations the CSMS sends in the OCPP version of the station, through the engine's Command API; the answer is the station's response payload. It splits a list that is longer than the station's `ItemsPerMessage` (OCPP 2.0.1 and 2.1) |
 | Certificate renewal | [`renewal`](renewal) | Checks the Certificate Signing Request of a station, signs it with a test Certificate Authority and sends the certificate with CertificateSigned ([ADR 0005](docs/adr/0005-test-certificate-authority.md)) |
 | Fleet state | [`fleet`](fleet) | The state of the Charge Points, rebuilt from the engine's Events API. The terminal UI draws it |
-| Load command | `cmd/reference-csms-load` | Creates the stations of a list in the engine, and their cards in the token table |
-| Terminal UI | `cmd/reference-csms-tui` | The Fleet, Station, Conversation and Tokens screens, the command window and the replay ([ADR 0003](docs/adr/0003-terminal-ui-with-charm.md)) |
+| Load command | `cmd/tcsms-load` | Creates the stations of a list in the engine, and their cards in the token table |
+| Terminal UI | `cmd/tcsms-tui` | The Fleet, Station, Conversation and Tokens screens, the command window and the replay ([ADR 0003](docs/adr/0003-terminal-ui-with-charm.md)) |
 
 The Decider in Go:
 
@@ -304,11 +304,11 @@ generates `postgres/gen` from the SQL in `postgres/queries` and
 The program applies the SQL files of
 [`postgres/migrations`](postgres/migrations) when it starts, with
 [golang-migrate](https://github.com/golang-migrate/migrate). The table
-`reference_csms.migration` holds the version.
+`tcsms.migration` holds the version.
 
 A database made before the change to golang-migrate has the table
-`reference_csms.schema_migration`. The program cannot use it: drop the
-schema `reference_csms`, or create an empty database.
+`tcsms.schema_migration`. The program cannot use it: drop the
+schema `tcsms`, or create an empty database.
 
 When a migration fails or the program is killed while one runs, the version
 table marks that version as `dirty` and the program refuses to start. To
@@ -320,11 +320,11 @@ repair it:
    is not there, or the failed version if it is.
 
    ```sql
-   UPDATE reference_csms.migration SET version = 2, dirty = false;
+   UPDATE tcsms.migration SET version = 2, dirty = false;
    ```
 
    When the failed version is 1 and its change is not there, empty the
-   table instead: `DELETE FROM reference_csms.migration;`.
+   table instead: `DELETE FROM tcsms.migration;`.
 
 3. Start the program again.
 
@@ -346,7 +346,7 @@ make test-coverage  # Every level under -race, each package held to its floor
 
 ## Documentation
 
-- [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms): the API
+- [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms): the API
   reference and the runnable examples.
 - [docs/](docs/README.md): design notes, the testing policy and
   architecture decision records.

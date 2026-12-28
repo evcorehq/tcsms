@@ -12,12 +12,12 @@ import (
 	apidecider "github.com/evcorehq/ocppapi/ocpp21/decider"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/charging"
-	"github.com/evcorehq/reference-csms/contract"
-	"github.com/evcorehq/reference-csms/decider"
-	"github.com/evcorehq/reference-csms/decider/ocpp21"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/charging"
+	"github.com/evcorehq/tcsms/contract"
+	"github.com/evcorehq/tcsms/decider"
+	"github.com/evcorehq/tcsms/decider/ocpp21"
+	"github.com/evcorehq/tcsms/token"
 )
 
 const (

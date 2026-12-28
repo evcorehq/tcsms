@@ -1,7 +1,7 @@
 # bootapi
 
 ```go
-import "github.com/evcorehq/reference-csms/bootapi"
+import "github.com/evcorehq/tcsms/bootapi"
 ```
 
 Package bootapi serves the answer that a station gets when it boots, over HTTP.
@@ -47,8 +47,8 @@ import (
     "net/http/httptest"
     "strings"
 
-    "github.com/evcorehq/reference-csms/boot"
-    "github.com/evcorehq/reference-csms/bootapi"
+    "github.com/evcorehq/tcsms/boot"
+    "github.com/evcorehq/tcsms/bootapi"
 )
 
 const path = "/stations/CS%201/boot-notification"
@@ -94,12 +94,12 @@ Pending 5
 
 | Name | What it is |
 | --- | --- |
-| [`NewHandler`](https://pkg.go.dev/github.com/evcorehq/reference-csms/bootapi#NewHandler) | NewHandler returns an http.Handler that serves the route Path on answers. |
-| [`Answer`](https://pkg.go.dev/github.com/evcorehq/reference-csms/bootapi#Answer) | Answer is a boot answer as the API reads and writes it in JSON. |
-| [`Path`](https://pkg.go.dev/github.com/evcorehq/reference-csms/bootapi#Path) | Path is the pattern of the route, as http.ServeMux takes it. |
+| [`NewHandler`](https://pkg.go.dev/github.com/evcorehq/tcsms/bootapi#NewHandler) | NewHandler returns an http.Handler that serves the route Path on answers. |
+| [`Answer`](https://pkg.go.dev/github.com/evcorehq/tcsms/bootapi#Answer) | Answer is a boot answer as the API reads and writes it in JSON. |
+| [`Path`](https://pkg.go.dev/github.com/evcorehq/tcsms/bootapi#Path) | Path is the pattern of the route, as http.ServeMux takes it. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/bootapi).
-This package is part of [`reference-csms`](../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/bootapi).
+This package is part of [`tcsms`](../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._

@@ -1,14 +1,12 @@
-// Command reference-csms runs the reference CSMS: a small CSMS on top of
-// the evcore OCPP engine.
+// Command tcsms is a small CSMS on top of the evcore OCPP engine.
 //
 // It reads its settings from the environment, with the names of the
 // engine's settings table:
 //
 //	OCPP_DATABASE_URL  Required. The PostgreSQL 19 database, as a URL:
-//	                   postgres://user:password@host:5432/name. The
-//	                   reference CSMS keeps its tables in the schema
-//	                   reference_csms, so it can share a database with the
-//	                   engine.
+//	                   postgres://user:password@host:5432/name. tcsms
+//	                   keeps its tables in the schema tcsms, so it can
+//	                   share a database with the engine.
 //	OCPP_OPERATOR_API_LISTEN_ADDRESS
 //	                   Optional. Where the HTTP API listens, as host:port:
 //	                   the token API, the boot answers and the operator
@@ -61,16 +59,16 @@
 // At start it runs the migrations, opens its tables, and serves two things:
 //
 //   - An HTTP API with the token API of package
-//     github.com/evcorehq/reference-csms/tokenapi, the boot answers of
-//     package github.com/evcorehq/reference-csms/bootapi, the operator
-//     commands of package github.com/evcorehq/reference-csms/commandapi, the
+//     github.com/evcorehq/tcsms/tokenapi, the boot answers of
+//     package github.com/evcorehq/tcsms/bootapi, the operator
+//     commands of package github.com/evcorehq/tcsms/commandapi, the
 //     transaction limits of package
-//     github.com/evcorehq/reference-csms/chargingapi and the payments of
-//     package github.com/evcorehq/reference-csms/paymentapi.
+//     github.com/evcorehq/tcsms/chargingapi and the payments of
+//     package github.com/evcorehq/tcsms/paymentapi.
 //   - The Decider services of OCPP 1.6, 2.0.1 and 2.1, of the packages
-//     github.com/evcorehq/reference-csms/decider/ocpp16,
-//     github.com/evcorehq/reference-csms/decider/ocpp201 and
-//     github.com/evcorehq/reference-csms/decider/ocpp21, over gRPC, with no
+//     github.com/evcorehq/tcsms/decider/ocpp16,
+//     github.com/evcorehq/tcsms/decider/ocpp201 and
+//     github.com/evcorehq/tcsms/decider/ocpp21, over gRPC, with no
 //     TLS.
 //
 // It stops on SIGINT or SIGTERM: it stops taking requests and gives
@@ -98,24 +96,24 @@ import (
 	data201 "github.com/evcorehq/ocppapi/ocpp201/data"
 	command21 "github.com/evcorehq/ocppapi/ocpp21/command"
 	data21 "github.com/evcorehq/ocppapi/ocpp21/data"
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/bootapi"
-	"github.com/evcorehq/reference-csms/charging"
-	"github.com/evcorehq/reference-csms/chargingapi"
-	"github.com/evcorehq/reference-csms/commandapi"
-	"github.com/evcorehq/reference-csms/contract"
-	"github.com/evcorehq/reference-csms/cost"
-	"github.com/evcorehq/reference-csms/decider"
-	"github.com/evcorehq/reference-csms/decider/ocpp16"
-	"github.com/evcorehq/reference-csms/decider/ocpp201"
-	"github.com/evcorehq/reference-csms/decider/ocpp21"
-	"github.com/evcorehq/reference-csms/engineapi"
-	"github.com/evcorehq/reference-csms/payment"
-	"github.com/evcorehq/reference-csms/paymentapi"
-	"github.com/evcorehq/reference-csms/postgres"
-	"github.com/evcorehq/reference-csms/renewal"
-	"github.com/evcorehq/reference-csms/token"
-	"github.com/evcorehq/reference-csms/tokenapi"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/bootapi"
+	"github.com/evcorehq/tcsms/charging"
+	"github.com/evcorehq/tcsms/chargingapi"
+	"github.com/evcorehq/tcsms/commandapi"
+	"github.com/evcorehq/tcsms/contract"
+	"github.com/evcorehq/tcsms/cost"
+	"github.com/evcorehq/tcsms/decider"
+	"github.com/evcorehq/tcsms/decider/ocpp16"
+	"github.com/evcorehq/tcsms/decider/ocpp201"
+	"github.com/evcorehq/tcsms/decider/ocpp21"
+	"github.com/evcorehq/tcsms/engineapi"
+	"github.com/evcorehq/tcsms/payment"
+	"github.com/evcorehq/tcsms/paymentapi"
+	"github.com/evcorehq/tcsms/postgres"
+	"github.com/evcorehq/tcsms/renewal"
+	"github.com/evcorehq/tcsms/token"
+	"github.com/evcorehq/tcsms/tokenapi"
 	"google.golang.org/grpc"
 )
 
@@ -142,13 +140,13 @@ func main() {
 	stop()
 
 	if err != nil {
-		_, _ = fmt.Fprintln(os.Stderr, "reference-csms:", err)
+		_, _ = fmt.Fprintln(os.Stderr, "tcsms:", err)
 
 		os.Exit(exitFailure)
 	}
 }
 
-// run starts the reference CSMS and returns when ctx ends or when start
+// run starts tcsms and returns when ctx ends or when start
 // fails.
 func run(
 	ctx context.Context,

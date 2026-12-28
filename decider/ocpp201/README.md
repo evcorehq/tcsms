@@ -1,11 +1,11 @@
 # ocpp201
 
 ```go
-import "github.com/evcorehq/reference-csms/decider/ocpp201"
+import "github.com/evcorehq/tcsms/decider/ocpp201"
 ```
 
-Package ocpp201 serves the Decider of the reference CSMS to the engine, on the
-OCPP 2.0.1 Decider API of github.com/evcorehq/ocppapi.
+Package ocpp201 serves the Decider of tcsms to the engine, on the OCPP 2.0.1
+Decider API of github.com/evcorehq/ocppapi.
 
 [Server] implements the DeciderService. The engine calls it for the business
 answers of the CSMS, and the Server gives them:
@@ -19,8 +19,8 @@ answers of the CSMS, and the Server gives them:
 - Authorize: the certificateStatus of a contract certificate (C07).
 - TransactionEvent with eventType Updated or Ended: the running or the final
   cost in totalCost, when it is known (I02.FR.01 and I03.FR.02, package cost).
-- DataTransfer: UnknownVendorId, because the reference CSMS implements no vendor
-  extension (P02.FR.06).
+- DataTransfer: UnknownVendorId, because tcsms implements no vendor extension
+  (P02.FR.06).
 - SignCertificate: Accepted when package renewal accepts the request
   (A02.FR.11). Without a Certificate Authority for the certificateType, Rejected
   (A02.FR.12).
@@ -37,9 +37,9 @@ and never guesses a status. The engine then sends the fallback of ADR 0017.
 
 ## Example
 
-The engine asks the reference CSMS whether an idToken may charge. A program
-registers the Server on a grpc.Server with
-apidecider.RegisterDeciderServiceServer; here it is called directly.
+The engine asks tcsms whether an idToken may charge. A program registers the
+Server on a grpc.Server with apidecider.RegisterDeciderServiceServer; here it is
+called directly.
 
 ```go
 ctx := context.Background()
@@ -92,20 +92,20 @@ FFFFFFFF AUTHORIZATION_STATUS_ENUM_TYPE_UNKNOWN
 
 | Name | What it is |
 | --- | --- |
-| [`Certificates`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201#Certificates) | Certificates checks contract certificates. |
-| [`Contracts`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201#Contracts) | Contracts gives the contract certificates for an EV. |
-| [`Costs`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201#Costs) | Costs gives the cost of a transaction. |
-| [`Server`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201#Server) | Server is the DeciderService of OCPP 2.0.1 on a decider.Decider. |
-| [`NewServer`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201#NewServer) | NewServer returns a Server that answers from dec and services. |
-| [`Services`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201#Services) | Services holds what the Server needs next to the Decider. |
-| [`Sessions`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201#Sessions) | Sessions holds the running transactions. |
-| [`Signer`](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201#Signer) | Signer gets the Certificate Signing Requests of the Charging Stations signed. |
+| [`Certificates`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201#Certificates) | Certificates checks contract certificates. |
+| [`Contracts`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201#Contracts) | Contracts gives the contract certificates for an EV. |
+| [`Costs`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201#Costs) | Costs gives the cost of a transaction. |
+| [`Server`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201#Server) | Server is the DeciderService of OCPP 2.0.1 on a decider.Decider. |
+| [`NewServer`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201#NewServer) | NewServer returns a Server that answers from dec and services. |
+| [`Services`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201#Services) | Services holds what the Server needs next to the Decider. |
+| [`Sessions`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201#Sessions) | Sessions holds the running transactions. |
+| [`Signer`](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201#Signer) | Signer gets the Certificate Signing Requests of the Charging Stations signed. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201).
-This package is part of [`reference-csms`](../../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201).
+This package is part of [`tcsms`](../../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._
 
-[Server]: https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201#Server
-[Services]: https://pkg.go.dev/github.com/evcorehq/reference-csms/decider/ocpp201#Services
+[Server]: https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201#Server
+[Services]: https://pkg.go.dev/github.com/evcorehq/tcsms/decider/ocpp201#Services

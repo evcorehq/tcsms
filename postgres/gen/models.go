@@ -8,13 +8,13 @@ import (
 	"database/sql"
 )
 
-type ReferenceCsmsBootAnswer struct {
+type TcsmsBootAnswer struct {
 	StationKey      string
 	Status          string
 	IntervalSeconds int32
 }
 
-type ReferenceCsmsToken struct {
+type TcsmsToken struct {
 	ID             string
 	IDKey          string
 	Status         string

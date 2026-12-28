@@ -1,7 +1,7 @@
 # engineapi
 
 ```go
-import "github.com/evcorehq/reference-csms/engineapi"
+import "github.com/evcorehq/tcsms/engineapi"
 ```
 
 Package engineapi connects a program to the APIs of the evcore OCPP engine over
@@ -54,17 +54,17 @@ localhost:8080
 
 | Name | What it is |
 | --- | --- |
-| [`Dial`](https://pkg.go.dev/github.com/evcorehq/reference-csms/engineapi#Dial) | Dial returns a connection that sends the token with each call. |
-| [`Config`](https://pkg.go.dev/github.com/evcorehq/reference-csms/engineapi#Config) | Config says where the APIs of the engine are, and how to reach them. |
-| [`FromEnvironment`](https://pkg.go.dev/github.com/evcorehq/reference-csms/engineapi#FromEnvironment) | FromEnvironment reads a Config through getenv, which is usually os.Getenv. |
-| [`EnvAddress`](https://pkg.go.dev/github.com/evcorehq/reference-csms/engineapi#EnvAddress) | The environment variables that FromEnvironment reads. |
-| [`EnvToken`](https://pkg.go.dev/github.com/evcorehq/reference-csms/engineapi#EnvToken) | The environment variables that FromEnvironment reads. |
-| [`EnvCAFile`](https://pkg.go.dev/github.com/evcorehq/reference-csms/engineapi#EnvCAFile) | The environment variables that FromEnvironment reads. |
-| [`DefaultAddress`](https://pkg.go.dev/github.com/evcorehq/reference-csms/engineapi#DefaultAddress) | DefaultAddress is the engine's own default port on this host. |
-| [`ErrNoToken`](https://pkg.go.dev/github.com/evcorehq/reference-csms/engineapi#ErrNoToken) | ErrNoToken is returned by Dial when the token is empty. |
+| [`Dial`](https://pkg.go.dev/github.com/evcorehq/tcsms/engineapi#Dial) | Dial returns a connection that sends the token with each call. |
+| [`Config`](https://pkg.go.dev/github.com/evcorehq/tcsms/engineapi#Config) | Config says where the APIs of the engine are, and how to reach them. |
+| [`FromEnvironment`](https://pkg.go.dev/github.com/evcorehq/tcsms/engineapi#FromEnvironment) | FromEnvironment reads a Config through getenv, which is usually os.Getenv. |
+| [`EnvAddress`](https://pkg.go.dev/github.com/evcorehq/tcsms/engineapi#EnvAddress) | The environment variables that FromEnvironment reads. |
+| [`EnvToken`](https://pkg.go.dev/github.com/evcorehq/tcsms/engineapi#EnvToken) | The environment variables that FromEnvironment reads. |
+| [`EnvCAFile`](https://pkg.go.dev/github.com/evcorehq/tcsms/engineapi#EnvCAFile) | The environment variables that FromEnvironment reads. |
+| [`DefaultAddress`](https://pkg.go.dev/github.com/evcorehq/tcsms/engineapi#DefaultAddress) | DefaultAddress is the engine's own default port on this host. |
+| [`ErrNoToken`](https://pkg.go.dev/github.com/evcorehq/tcsms/engineapi#ErrNoToken) | ErrNoToken is returned by Dial when the token is empty. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/engineapi).
-This package is part of [`reference-csms`](../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/engineapi).
+This package is part of [`tcsms`](../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._

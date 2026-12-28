@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcorehq/reference-csms/payment"
+	"github.com/evcorehq/tcsms/payment"
 )
 
 const secret = "mysharedsecret"

@@ -1,4 +1,4 @@
-// Package chargingapi is the HTTP API that the operator of the reference CSMS
+// Package chargingapi is the HTTP API that the operator of tcsms
 // uses to steer the transactions of a Charging Station of OCPP 2.1.
 //
 //	PUT /stations/{id}/transaction-limit

@@ -21,8 +21,8 @@ var migrations embed.FS
 const (
 	// migrationsDir is the directory of migrations in the embedded files.
 	migrationsDir = "migrations"
-	// schema holds every table of the reference CSMS.
-	schema = "reference_csms"
+	// schema holds every table of tcsms.
+	schema = "tcsms"
 	// versionTable holds the version of the last migration applied.
 	versionTable = "migration"
 	// lockTimeout is how long Migrate waits for another program that
@@ -47,11 +47,11 @@ CREATE SCHEMA IF NOT EXISTS ` + schema
 // errNotPgx reports a database opened with another driver than pgx.
 var errNotPgx = errors.New("the database driver is not pgx")
 
-// Migrate brings the schema reference_csms of db up to date with
+// Migrate brings the schema tcsms of db up to date with
 // golang-migrate. db must use the pgx driver.
 //
 // It runs each embedded migration not yet applied, in version order. The
-// table reference_csms.migration holds the version of the last one. It is
+// table tcsms.migration holds the version of the last one. It is
 // safe to call at every start and from several programs at once. When ctx
 // ends, Migrate finishes the migration in progress and then stops.
 //

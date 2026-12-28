@@ -10,7 +10,7 @@ import (
 )
 
 const deleteToken = `-- name: DeleteToken :execrows
-DELETE FROM reference_csms.token
+DELETE FROM tcsms.token
 WHERE id_key = lower($1::text)
 `
 
@@ -26,7 +26,7 @@ const getToken = `-- name: GetToken :one
 SELECT
     id, status, coalesce(group_id, '') AS group_id, balance, tariff,
     energy_transfer
-FROM reference_csms.token
+FROM tcsms.token
 WHERE id_key = lower($1::text)
 `
 
@@ -57,7 +57,7 @@ const listTokens = `-- name: ListTokens :many
 SELECT
     id, status, coalesce(group_id, '') AS group_id, balance, tariff,
     energy_transfer
-FROM reference_csms.token
+FROM tcsms.token
 ORDER BY id_key
 `
 
@@ -101,7 +101,7 @@ func (q *Queries) ListTokens(ctx context.Context) ([]ListTokensRow, error) {
 }
 
 const putToken = `-- name: PutToken :exec
-INSERT INTO reference_csms.token (
+INSERT INTO tcsms.token (
     id, status, group_id, balance, tariff, energy_transfer
 )
 VALUES (

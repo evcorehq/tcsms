@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/token"
 )
 
 // The operator adds a card to the token table. The station later presents

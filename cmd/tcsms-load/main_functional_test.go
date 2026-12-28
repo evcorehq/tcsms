@@ -13,9 +13,9 @@ import (
 	"testing"
 
 	"github.com/evcorehq/ocppapi/admin"
-	"github.com/evcorehq/reference-csms/engineapi"
-	"github.com/evcorehq/reference-csms/token"
-	"github.com/evcorehq/reference-csms/tokenapi"
+	"github.com/evcorehq/tcsms/engineapi"
+	"github.com/evcorehq/tcsms/token"
+	"github.com/evcorehq/tcsms/tokenapi"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -186,7 +186,7 @@ func TestRunNoToken(t *testing.T) {
 	}
 }
 
-// TestRunNoOperator checks a reference CSMS that does not run.
+// TestRunNoOperator checks a tcsms that does not run.
 func TestRunNoOperator(t *testing.T) {
 	t.Parallel()
 

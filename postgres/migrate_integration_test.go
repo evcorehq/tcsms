@@ -14,7 +14,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/evcorehq/reference-csms/internal/testutil/pgtest"
+	"github.com/evcorehq/tcsms/internal/testutil/pgtest"
 	"github.com/evcorehq/testkit/testdb"
 	"github.com/golang-migrate/migrate/v4"
 )
@@ -32,7 +32,7 @@ const (
 	// okFile is a migration that works.
 	okFile = "migrations/0001_ok.up.sql"
 	// okScript creates one table.
-	okScript = "CREATE TABLE reference_csms.ok (id int);"
+	okScript = "CREATE TABLE tcsms.ok (id int);"
 	// setupFailed reports a failed test setup.
 	setupFailed = "setup: %v"
 )
@@ -45,7 +45,7 @@ func emptyDatabase(t *testing.T) *sql.DB {
 	conn := testdb.Pool(t)
 
 	_, err := conn.ExecContext(
-		t.Context(), "DROP SCHEMA reference_csms CASCADE",
+		t.Context(), "DROP SCHEMA tcsms CASCADE",
 	)
 	if err != nil {
 		t.Fatalf(setupFailed, err)
@@ -86,7 +86,7 @@ func versionOf(t *testing.T, conn *sql.DB) version {
 	var got version
 
 	err := conn.QueryRowContext(t.Context(),
-		"SELECT version, dirty FROM reference_csms.migration",
+		"SELECT version, dirty FROM tcsms.migration",
 	).Scan(&got.number, &got.dirty)
 	if err != nil {
 		t.Fatalf("read version: %v", err)
@@ -143,7 +143,7 @@ func TestMigrateUnknownVersion(t *testing.T) {
 	conn := testdb.Pool(t)
 
 	_, err := conn.ExecContext(
-		t.Context(), "UPDATE reference_csms.migration SET version = 999",
+		t.Context(), "UPDATE tcsms.migration SET version = 999",
 	)
 	if err != nil {
 		t.Fatalf(setupFailed, err)

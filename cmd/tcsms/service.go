@@ -132,7 +132,7 @@ func serve(
 		return err
 	}
 
-	logger.InfoContext(stopCtx, "reference CSMS stopped")
+	logger.InfoContext(stopCtx, "tcsms stopped")
 
 	return nil
 }
@@ -160,7 +160,7 @@ func start(
 		attrs[index] = slog.String(svc.name, svc.listener.Addr().String())
 	}
 
-	logger.InfoContext(ctx, "reference CSMS started", attrs...)
+	logger.InfoContext(ctx, "tcsms started", attrs...)
 
 	return ended
 }

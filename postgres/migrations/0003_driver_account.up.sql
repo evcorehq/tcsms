@@ -7,7 +7,7 @@
 -- energy_transfer holds the energy transfers that the driver may use
 -- (EnergyTransferModeEnumType, use case Q01), separated by commas, or empty
 -- when the CSMS has no list.
-ALTER TABLE reference_csms.token
+ALTER TABLE tcsms.token
     ADD COLUMN balance text NOT NULL DEFAULT ''
         CHECK (balance ~ '^(-?\d{1,12}(\.\d{1,6})?)?$'),
     ADD COLUMN tariff text NOT NULL DEFAULT ''

@@ -9,7 +9,7 @@ import (
 
 	"github.com/evcorehq/ocppapi/ocpp21/command"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/renewal"
+	"github.com/evcorehq/tcsms/renewal"
 	"google.golang.org/grpc"
 )
 

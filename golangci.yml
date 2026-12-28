@@ -91,8 +91,8 @@ linters:
           # names it with its reason.
           allow:
             - $gostd
-            - github.com/evcorehq/reference-csms
-            # The plan ("Repositories and modules") lets the reference CSMS
+            - github.com/evcorehq/tcsms
+            # The plan ("Repositories and modules") lets tcsms
             # import only github.com/evcorehq/ocppapi, with gRPC and
             # protobuf through it, and pgx behind database/sql for the
             # token table ("Technical stack"). Each one is added here by
@@ -168,10 +168,10 @@ linters:
       # messages and compare measured values, times and counts. An event leaves out the fields that a
       # test does not use, as a Charge Point does, and a number next to
       # its check reads better than a constant.
-      - path: '^(fleet|internal/tui|cmd/reference-csms-(load|tui))/.*_test\.go$'
+      - path: '^(fleet|internal/tui|cmd/tcsms-(load|tui))/.*_test\.go$'
         linters:
           - exhaustruct_v5
-      - path: '^(fleet|internal/tui|cmd/reference-csms-(load|tui))/.*_test\.go$'
+      - path: '^(fleet|internal/tui|cmd/tcsms-(load|tui))/.*_test\.go$'
         linters:
           - revive
         text: "add-constant: avoid magic numbers"

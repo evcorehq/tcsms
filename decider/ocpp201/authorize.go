@@ -9,9 +9,9 @@ import (
 	"github.com/evcorehq/ocppapi/ocpp201/types"
 	messages21 "github.com/evcorehq/ocppapi/ocpp21/messages"
 	types21 "github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/reference-csms/contract"
-	"github.com/evcorehq/reference-csms/decider"
-	"github.com/evcorehq/reference-csms/token"
+	"github.com/evcorehq/tcsms/contract"
+	"github.com/evcorehq/tcsms/decider"
+	"github.com/evcorehq/tcsms/token"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

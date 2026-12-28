@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/evcorehq/reference-csms/boot"
-	"github.com/evcorehq/reference-csms/postgres/gen"
+	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/postgres/gen"
 )
 
 // BootStore is the [boot.Store] on the table boot_answer. Build it with

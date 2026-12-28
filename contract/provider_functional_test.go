@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
-	"github.com/evcorehq/reference-csms/contract"
+	"github.com/evcorehq/tcsms/contract"
 )
 
 const (

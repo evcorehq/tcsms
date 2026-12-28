@@ -10,7 +10,7 @@ import (
 
 	"github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
-	"github.com/evcorehq/reference-csms/fleet"
+	"github.com/evcorehq/tcsms/fleet"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 

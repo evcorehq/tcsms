@@ -1,11 +1,11 @@
 # contract
 
 ```go
-import "github.com/evcorehq/reference-csms/contract"
+import "github.com/evcorehq/tcsms/contract"
 ```
 
 Package contract serves the contracts of EV drivers for ISO 15118 (Plug &
-Charge) in the reference CSMS.
+Charge) in tcsms.
 
 [Checker] checks the contract certificate of an AuthorizeRequest (use case C07),
 and gets the status of a certificate for a station (M06). It asks the OCSP
@@ -61,20 +61,20 @@ gAI= 0
 
 | Name | What it is |
 | --- | --- |
-| [`Checker`](https://pkg.go.dev/github.com/evcorehq/reference-csms/contract#Checker) | Checker checks certificates. |
-| [`NewChecker`](https://pkg.go.dev/github.com/evcorehq/reference-csms/contract#NewChecker) | NewChecker returns a Checker that trusts the chains below roots: the V2G and MO root certificates. |
-| [`Provider`](https://pkg.go.dev/github.com/evcorehq/reference-csms/contract#Provider) | Provider gets contract certificates from a contract certificate provider with the HTTP API of the Hubject Plug&Charge ecosystem. |
-| [`NewProvider`](https://pkg.go.dev/github.com/evcorehq/reference-csms/contract#NewProvider) | NewProvider returns a Provider. |
-| [`ErrExpired`](https://pkg.go.dev/github.com/evcorehq/reference-csms/contract#ErrExpired) | ErrExpired: a certificate of the chain has expired (C07.FR.15). |
-| [`ErrRevoked`](https://pkg.go.dev/github.com/evcorehq/reference-csms/contract#ErrRevoked) | ErrRevoked: a certificate of the chain is revoked (C07.FR.16). |
-| [`ErrUnverified`](https://pkg.go.dev/github.com/evcorehq/reference-csms/contract#ErrUnverified) | ErrUnverified: the chain is not valid, or nobody can say whether it is (C07.FR.17). |
-| [`ErrProvider`](https://pkg.go.dev/github.com/evcorehq/reference-csms/contract#ErrProvider) | ErrProvider means that the contract certificate provider gave no contract. |
+| [`Checker`](https://pkg.go.dev/github.com/evcorehq/tcsms/contract#Checker) | Checker checks certificates. |
+| [`NewChecker`](https://pkg.go.dev/github.com/evcorehq/tcsms/contract#NewChecker) | NewChecker returns a Checker that trusts the chains below roots: the V2G and MO root certificates. |
+| [`Provider`](https://pkg.go.dev/github.com/evcorehq/tcsms/contract#Provider) | Provider gets contract certificates from a contract certificate provider with the HTTP API of the Hubject Plug&Charge ecosystem. |
+| [`NewProvider`](https://pkg.go.dev/github.com/evcorehq/tcsms/contract#NewProvider) | NewProvider returns a Provider. |
+| [`ErrExpired`](https://pkg.go.dev/github.com/evcorehq/tcsms/contract#ErrExpired) | ErrExpired: a certificate of the chain has expired (C07.FR.15). |
+| [`ErrRevoked`](https://pkg.go.dev/github.com/evcorehq/tcsms/contract#ErrRevoked) | ErrRevoked: a certificate of the chain is revoked (C07.FR.16). |
+| [`ErrUnverified`](https://pkg.go.dev/github.com/evcorehq/tcsms/contract#ErrUnverified) | ErrUnverified: the chain is not valid, or nobody can say whether it is (C07.FR.17). |
+| [`ErrProvider`](https://pkg.go.dev/github.com/evcorehq/tcsms/contract#ErrProvider) | ErrProvider means that the contract certificate provider gave no contract. |
 
-The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/reference-csms/contract).
-This package is part of [`reference-csms`](../README.md).
+The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/contract).
+This package is part of [`tcsms`](../README.md).
 
 _This file comes from the Go source: change the package comment or the example,
 then run `make readmes`._
 
-[Checker]: https://pkg.go.dev/github.com/evcorehq/reference-csms/contract#Checker
-[Provider]: https://pkg.go.dev/github.com/evcorehq/reference-csms/contract#Provider
+[Checker]: https://pkg.go.dev/github.com/evcorehq/tcsms/contract#Checker
+[Provider]: https://pkg.go.dev/github.com/evcorehq/tcsms/contract#Provider

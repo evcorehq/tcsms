@@ -1,4 +1,4 @@
-// Package tokenapi serves the token API of the reference CSMS over HTTP.
+// Package tokenapi serves the token API of tcsms over HTTP.
 //
 // The token API manages the token table of package token: the identifiers
 // that drivers present (idTag in OCPP 1.6, idToken in OCPP 2.0.1 and 2.1)

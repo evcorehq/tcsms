@@ -36,4 +36,4 @@ Code for each version would have the same rules twice.
   and demos. A real CSMS keeps the state in its database.
 - The limits that a station supports (`TxCtrlr.SupportedLimits`) are gone too.
   The CSMS sends no limit until an operator reads that variable again.
-- Only one instance of the reference CSMS can run.
+- Only one instance of tcsms can run.
