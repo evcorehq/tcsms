@@ -236,3 +236,4 @@ with the section names of Conventional Changelog. The project follows
 - Dependabot looks for new versions on the first day of every other month, at
   00:00 UTC, and no longer every Monday.
   ([#42](https://github.com/evcorehq/reference-csms/pull/42))
+- The workflow Weekly is now Full tests, and Weekly Security is now Security.
