@@ -404,4 +404,11 @@ func TestLog_OtherVersion(t *testing.T) {
 		len(log.Now().Stations()) != 0 {
 		t.Error("the Log keeps an event of OCPP 2.0.1")
 	}
+
+	state := fleet.New()
+	state.Apply(event)
+
+	if len(state.Stations()) != 0 {
+		t.Error("an event of OCPP 2.0.1 adds a Charge Point")
+	}
 }

@@ -520,9 +520,11 @@ func (m *Model) commandLines(sent *sentCommand, width int) []string {
 	if len(sent.omitted) > 0 {
 		note := "Not in OCPP 1.6, so not sent: " +
 			strings.Join(sent.omitted, ", ")
-		lines = append(lines, m.colors.faint.Render(
-			lipgloss.Wrap(clean(note), width, " "),
-		))
+		wrapped := lipgloss.Wrap(clean(note), width, " ")
+
+		for line := range strings.SplitSeq(wrapped, "\n") {
+			lines = append(lines, m.colors.faint.Render(line))
+		}
 	}
 
 	lines = append(lines, "")

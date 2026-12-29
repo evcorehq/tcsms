@@ -79,6 +79,9 @@ with the section names of Conventional Changelog. The project follows
   station got and the CALLRESULT that it sent, as they went over the wire, and
   the fields that the version of the station has no place for. The terminal UI
   shows them.
+- The operator can send PublishFirmware, UnpublishFirmware (OCPP 2.0.1 and 2.1)
+  and NotifyWebPaymentStarted (OCPP 2.1).
+- The command window of the terminal UI offers only the values that OCPP 1.6 has.
 - ISO 15118 for the stations of OCPP 2.0.1: the certificateStatus of a contract
   certificate (C07), the V2G certificates of the stations (`renewal.V2G201`),
   the contract certificates for an EV (M01 and M02), the OCSP status of a

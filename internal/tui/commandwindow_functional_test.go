@@ -183,6 +183,23 @@ func TestCommand(t *testing.T) {
 	)
 }
 
+// A narrow window shows every field that the Charge Point did not get.
+func TestCommandOmitted(t *testing.T) {
+	t.Parallel()
+
+	model := withAPI(t, func(writer http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(writer, `{"status":"Accepted","exchange":{`+
+			`"action":"UpdateFirmware","request":{},"response":{},`+
+			`"omitted":["requestId","a.long.name","another.long.name",`+
+			`"the.last.name"]}}`)
+	})
+	model.Update(tea.WindowSizeMsg{Width: minWidth, Height: minHeight})
+
+	play(model, typed(":clearca")...)
+	play(model, named(tea.KeyEnter), named(tea.KeyEnter))
+	shows(t, model, "Not in OCPP 1.6", "requestId", "the.last.name")
+}
+
 // TestCommandRefused shows the reason of the API.
 func TestCommandRefused(t *testing.T) {
 	t.Parallel()
@@ -195,10 +212,13 @@ func TestCommandRefused(t *testing.T) {
 
 	play(model, typed(":reset")...)
 	play(model, named(tea.KeyEnter))
-	shows(t, model, "type  one of", "Immediate", "Hard", "Soft")
+	shows(t, model, "type  one of", "Immediate", "Soft", "Hard")
 	play(
-		model, named(tea.KeyDown), named(tea.KeyDown), named(tea.KeyDown),
-		named(tea.KeyEnter), named(tea.KeyEnter), named(tea.KeyEnter),
+		model,
+		named(tea.KeyDown),
+		named(tea.KeyEnter),
+		named(tea.KeyEnter),
+		named(tea.KeyEnter),
 	)
 	shows(
 		t, model, "ResetRequest", `"type": "Soft"`, "No .conf",

@@ -666,13 +666,18 @@ func TestLearn_Profile(t *testing.T) {
 	_ = run(t, sessions)
 	_, _ = sessions.Event(stationID, event(started, nil), nil)
 
+	sent := operatorProfile(absolute)
+
 	_, err := command.NewCommandServiceClient(sessions).
-		SetChargingProfile(t.Context(), operatorProfile(absolute))
+		SetChargingProfile(t.Context(), sent)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	_ = receive(t, server.profiles)
+
+	// The caller can use its request again.
+	sent.GetChargingProfile().Id++
 
 	resumed := event(updated, nil)
 	resumed.TriggerReason = types.

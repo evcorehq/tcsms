@@ -18,6 +18,8 @@ const (
 	reserveNow       = "ReserveNow"
 	sendLocalList    = "SendLocalList"
 	clearProfile     = "ClearChargingProfile"
+	resetStation     = "Reset"
+	getCertificates  = "GetInstalledCertificateIds"
 	integer          = "integer"
 )
 
@@ -56,7 +58,7 @@ type payloadCase struct {
 func payloadCases() []payloadCase {
 	return []payloadCase{
 		{"ClearCache", nil, `{}`},
-		{"Reset", []string{"Soft"}, `{"type":"Soft"}`},
+		{resetStation, []string{"Soft"}, `{"type":"Soft"}`},
 		{
 			requestStart,
 			[]string{"", "", card, "3", ""},
@@ -76,7 +78,7 @@ func payloadCases() []payloadCase {
 		{getConfiguration, []string{""}, `{}`},
 		{getConfiguration, []string{"A, B"}, `{"key":["A","B"]}`},
 		{
-			"GetInstalledCertificateIds",
+			getCertificates,
 			[]string{"CSMSRootCertificate"},
 			`{"certificateType":["CSMSRootCertificate"]}`,
 		},
@@ -149,7 +151,7 @@ func TestHint(t *testing.T) {
 			optionalInteger, optionalObject, object, integer, optionalObject,
 		},
 		"RequestStopTransaction": {"text"},
-		"Reset":                  {oneOf, optionalInteger},
+		resetStation:             {oneOf, optionalInteger},
 		reserveNow: {
 			integer, "dateTime", "text, optional", object, optionalInteger,
 			optionalObject,
@@ -158,11 +160,11 @@ func TestHint(t *testing.T) {
 		"GetLog": {
 			object, oneOf, integer, optionalInteger, optionalInteger,
 		},
-		clearProfile:                 {optionalInteger, optionalObject},
-		"GetCompositeSchedule":       {integer, "one of, optional", integer},
-		"SetChargingProfile":         {integer, object},
-		getConfiguration:             {"a comma between items, optional"},
-		"GetInstalledCertificateIds": {oneOf},
+		clearProfile:           {optionalInteger, optionalObject},
+		"GetCompositeSchedule": {integer, "one of, optional", integer},
+		"SetChargingProfile":   {integer, object},
+		getConfiguration:       {"a comma between items, optional"},
+		getCertificates:        {oneOf},
 		"CertificateSigned": {
 			"text", "one of, optional", optionalInteger,
 		},
@@ -193,10 +195,40 @@ func TestOptions(t *testing.T) {
 		t.Errorf("options = %q, want %q", unit, want)
 	}
 
-	reset := parameters(operationOf(t, "Reset"))[0].options()
+	reset := parameters(operationOf(t, resetStation))[0].options()
 	if slices.Contains(reset, "") || !slices.Contains(reset, "Soft") {
 		t.Errorf("options of a required field = %q, want Soft and no empty one",
 			reset)
+	}
+}
+
+// The window offers the values that OCPP 1.6 has, so the first one is a good
+// start.
+func TestOptions16(t *testing.T) {
+	t.Parallel()
+
+	const (
+		csmsRoot         = "CSMSRootCertificate"
+		manufacturerRoot = "ManufacturerRootCertificate"
+	)
+
+	for name, want := range map[string][]string{
+		"InstallCertificate": {manufacturerRoot, csmsRoot},
+		getCertificates:      {csmsRoot, manufacturerRoot},
+		"CertificateSigned":  {"", "ChargingStationCertificate"},
+		resetStation:         {"Immediate", "Soft", "Hard"},
+		"GetLog":             {"DiagnosticsLog", "SecurityLog"},
+		sendLocalList:        {"Differential", "Full"},
+	} {
+		found := []string{}
+
+		for _, each := range parameters(operationOf(t, name)) {
+			found = append(found, each.options()...)
+		}
+
+		if !slices.Equal(found, want) {
+			t.Errorf("options of %s = %q, want %q", name, found, want)
+		}
 	}
 }
 

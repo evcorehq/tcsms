@@ -174,9 +174,9 @@ func (p *parameter) kindHint() string {
 	}
 }
 
-// options returns the spec names of the values of an enumeration, or
-// nothing for a field of another kind. An optional enumeration starts with
-// the empty name, which leaves the field out.
+// options returns the spec names of the values of an enumeration that OCPP 1.6
+// has, or nothing for a field of another kind. An optional enumeration starts
+// with the empty name, which leaves the field out.
 func (p *parameter) options() []string {
 	if p.field.Kind() != protoreflect.EnumKind {
 		return nil
@@ -190,10 +190,40 @@ func (p *parameter) options() []string {
 	}
 
 	for index := 1; index < values.Len(); index++ {
-		names = append(names, specValueName(values.Get(index)))
+		if value := values.Get(index); p.takes(value) {
+			names = append(names, specValueName(value))
+		}
 	}
 
 	return names
+}
+
+// takes tells that OCPP 1.6 has the value for the field. The rules of the
+// Command API know it: they refuse a request with another value, and name the
+// field.
+func (p *parameter) takes(value protoreflect.EnumValueDescriptor) bool {
+	request := dynamicpb.NewMessage(p.field.ContainingMessage())
+
+	// The rules report the first problem, so the required objects are there.
+	fields := request.Descriptor().Fields()
+	for index := range fields.Len() {
+		if field := fields.Get(index); field.Message() != nil &&
+			!field.IsList() {
+			request.Mutable(field)
+		}
+	}
+
+	number := protoreflect.ValueOfEnum(value.Number())
+	if p.field.IsList() {
+		request.Mutable(p.field).List().Append(number)
+	} else {
+		request.Set(p.field, number)
+	}
+
+	_, err := translate.New(translate.OCPP16, request)
+	refused, isField := errors.AsType[*translate.FieldError](err)
+
+	return !isField || !strings.HasPrefix(refused.Field, p.name())
 }
 
 // check tells why text cannot be a value of the field. The API checks the

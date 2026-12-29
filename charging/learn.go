@@ -6,6 +6,7 @@ import (
 	"github.com/evcorehq/ocppapi/command"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
 	"google.golang.org/grpc"
+	"google.golang.org/protobuf/proto"
 )
 
 // The statuses of the commands that change the state.
@@ -63,8 +64,9 @@ func (s *Sessions) NewStream(
 	return s.engine.NewStream(ctx, desc, method, options...)
 }
 
-// learn calls remember with the request and the response of a command.
-func learn[Request, Response any](
+// learn calls remember with a copy of the request and with the response of a
+// command. The caller can change its request afterwards.
+func learn[Request proto.Message, Response any](
 	request, response any,
 	remember func(Request, Response),
 ) {
@@ -72,7 +74,7 @@ func learn[Request, Response any](
 	answer, isResponse := response.(Response)
 
 	if isRequest && isResponse {
-		remember(sent, answer)
+		remember(proto.CloneOf(sent), answer)
 	}
 }
 

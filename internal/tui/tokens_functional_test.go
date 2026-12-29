@@ -10,6 +10,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/evcorehq/ocppapi/events"
 	events16 "github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
 	"github.com/evcorehq/tcsms/token"
@@ -45,12 +46,16 @@ func withTable(t *testing.T, tokens map[token.ID]token.Status) *Model {
 func refuse(model *Model, eventID, idTag string) {
 	const invalid = types.AuthorizationStatus_AUTHORIZATION_STATUS_INVALID
 
-	refused := of16(&events16.Event{Body: &events16.Event_StartTransaction{
+	start := new(events16.Event)
+	start.Body = &events16.Event_StartTransaction{
 		StartTransaction: &events16.StartTransaction{
 			IdTag:     idTag,
 			IdTagInfo: &types.IdTagInfo{Status: invalid},
 		},
-	}})
+	}
+
+	refused := new(events.Event)
+	refused.Body = &events.Event_Ocpp16{Ocpp16: start}
 	refused.EventId = eventID
 	refused.StationId = "CP 1"
 	refused.ReceivedAt = timestamppb.New(time.Now())

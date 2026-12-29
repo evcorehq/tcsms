@@ -28,8 +28,13 @@ func New() *Fleet {
 }
 
 // Apply changes the state with event. The caller passes the events in the
-// order of the Events API and each one once; [Log] takes care of both.
+// order of the Events API and each one once; [Log] takes care of both. An event
+// of a station that does not speak OCPP 1.6 changes nothing.
 func (f *Fleet) Apply(event *events.Event) {
+	if event.GetOcpp16() == nil {
+		return
+	}
+
 	stationID := event.GetStationId()
 
 	station, known := f.stations[stationID]
