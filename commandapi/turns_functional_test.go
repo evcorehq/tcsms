@@ -43,7 +43,7 @@ func TestOneCommandAtATime(t *testing.T) {
 	t.Parallel()
 
 	station := &slowStation{
-		fakeEngine: newEngine(ocpp16, `{"status":"RESET_STATUS_ACCEPTED"}`),
+		fakeEngine: newEngine(accepted),
 		started:    make(chan struct{}),
 		answer:     make(chan struct{}),
 	}

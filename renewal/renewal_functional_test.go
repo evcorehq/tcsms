@@ -20,7 +20,8 @@ import (
 	"time"
 
 	"github.com/evcorehq/ocppapi/admin"
-	"github.com/evcorehq/ocppapi/ocpp16/command"
+	"github.com/evcorehq/ocppapi/command"
+	"github.com/evcorehq/ocppapi/ocpp21/types"
 	"github.com/evcorehq/tcsms/renewal"
 	"google.golang.org/grpc"
 )
@@ -47,9 +48,9 @@ const (
 
 // The answers of a Charge Point.
 const (
-	signedAccepted = command.
+	signedAccepted = types.
 			CertificateSignedStatusEnumType_CERTIFICATE_SIGNED_STATUS_ENUM_TYPE_ACCEPTED
-	signedRejected = command.
+	signedRejected = types.
 			CertificateSignedStatusEnumType_CERTIFICATE_SIGNED_STATUS_ENUM_TYPE_REJECTED
 )
 
@@ -62,7 +63,7 @@ type engine struct {
 	stationErr error
 	signedErr  error
 	chains     chan string
-	status     command.CertificateSignedStatusEnumType
+	status     types.CertificateSignedStatusEnumType
 }
 
 func newEngine() *engine {
@@ -99,7 +100,10 @@ func (e *engine) CertificateSigned(
 
 	e.chains <- request.GetCertificateChain()
 
-	return &command.CertificateSignedResponse{Status: e.status}, nil
+	answer := new(command.CertificateSignedResponse)
+	answer.Status = e.status
+
+	return answer, nil
 }
 
 // curveKey returns a new key on the P-256 curve.
@@ -307,7 +311,7 @@ func renewed(
 	t.Helper()
 
 	fake := newEngine()
-	renewer := renewal.New(authority, fake, renewal.OCPP16(fake))
+	renewer := renewal.New(authority, fake, renewal.Station(fake))
 	reports := run(t, renewer)
 
 	err := renewer.SignCertificate(t.Context(), stationID,
@@ -494,7 +498,7 @@ func TestRenewer_reports(t *testing.T) {
 		"rejected": rejecting, "not sent": unreachable,
 	} {
 		renewer := renewal.New(
-			load(t, curveKey(t)), fake, renewal.OCPP16(fake),
+			load(t, curveKey(t)), fake, renewal.Station(fake),
 		)
 		reports := run(t, renewer)
 

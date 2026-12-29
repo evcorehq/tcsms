@@ -8,8 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
+	events16 "github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
+	events201 "github.com/evcorehq/ocppapi/ocpp201/events"
 	"github.com/evcorehq/tcsms/fleet"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -80,50 +82,58 @@ func connectorOf(t *testing.T, points *feed) *fleet.Connector {
 	return connector
 }
 
+// of16 returns an event of a station that speaks OCPP 1.6.
+func of16(body *events16.Event) *events.Event {
+	event := new(events.Event)
+	event.Body = &events.Event_Ocpp16{Ocpp16: body}
+
+	return event
+}
+
 func connected() *events.Event {
-	return &events.Event{Body: &events.Event_Connected{
-		Connected: &events.Connected{Subprotocol: subprotocol},
-	}}
+	return of16(&events16.Event{Body: &events16.Event_Connected{
+		Connected: &events16.Connected{Subprotocol: subprotocol},
+	}})
 }
 
 func disconnected() *events.Event {
-	return &events.Event{Body: &events.Event_Disconnected{
-		Disconnected: &events.Disconnected{Code: 1006},
-	}}
+	return of16(&events16.Event{Body: &events16.Event_Disconnected{
+		Disconnected: &events16.Disconnected{Code: 1006},
+	}})
 }
 
 func statusEvent(
 	status types.ChargePointStatus,
 	timestamp *timestamppb.Timestamp,
 ) *events.Event {
-	return &events.Event{Body: &events.Event_StatusNotification{
-		StatusNotification: &events.StatusNotification{
+	return of16(&events16.Event{Body: &events16.Event_StatusNotification{
+		StatusNotification: &events16.StatusNotification{
 			ConnectorId: connectorID,
 			Status:      status,
 			Timestamp:   timestamp,
 		},
-	}}
+	}})
 }
 
 func start(minutes int) *events.Event {
-	return &events.Event{Body: &events.Event_StartTransaction{
-		StartTransaction: &events.StartTransaction{
+	return of16(&events16.Event{Body: &events16.Event_StartTransaction{
+		StartTransaction: &events16.StartTransaction{
 			ConnectorId:   connectorID,
 			IdTag:         "CARD-1",
 			MeterStart:    meterStart,
 			Timestamp:     timestamppb.New(minute(minutes)),
 			TransactionId: transactionID,
 		},
-	}}
+	}})
 }
 
 func stop(transaction int32, data ...*types.MeterValue) *events.Event {
-	return &events.Event{Body: &events.Event_StopTransaction{
-		StopTransaction: &events.StopTransaction{
+	return of16(&events16.Event{Body: &events16.Event_StopTransaction{
+		StopTransaction: &events16.StopTransaction{
 			TransactionId:   transaction,
 			TransactionData: data,
 		},
-	}}
+	}})
 }
 
 func meterValue(minutes int, values ...*types.SampledValue) *types.MeterValue {
@@ -134,12 +144,12 @@ func meterValue(minutes int, values ...*types.SampledValue) *types.MeterValue {
 }
 
 func meter(minutes int, values ...*types.SampledValue) *events.Event {
-	return &events.Event{Body: &events.Event_MeterValues{
-		MeterValues: &events.MeterValues{
+	return of16(&events16.Event{Body: &events16.Event_MeterValues{
+		MeterValues: &events16.MeterValues{
 			ConnectorId: connectorID,
 			MeterValue:  []*types.MeterValue{meterValue(minutes, values...)},
 		},
-	}}
+	}})
 }
 
 func powerValue(
@@ -187,9 +197,9 @@ func TestBootNotification(t *testing.T) {
 }
 
 func bootEvent(model string) *events.Event {
-	return &events.Event{Body: &events.Event_BootNotification{
-		BootNotification: &events.BootNotification{ChargePointModel: model},
-	}}
+	return of16(&events16.Event{Body: &events16.Event_BootNotification{
+		BootNotification: &events16.BootNotification{ChargePointModel: model},
+	}})
 }
 
 // OCPP 1.6 section 6.47: without a timestamp, the time of receipt counts.
@@ -376,5 +386,22 @@ func TestStationsOrdered(t *testing.T) {
 
 	if want := []string{stationID, "CP002", "CP003"}; !slices.Equal(got, want) {
 		t.Errorf("Stations = %v; want %v", got, want)
+	}
+}
+
+// The fleet knows OCPP 1.6. The event of a station of another version changes
+// nothing.
+func TestLog_OtherVersion(t *testing.T) {
+	t.Parallel()
+
+	log := fleet.NewLog(keepAll)
+	event := new(events.Event)
+	event.EventId = "1"
+	event.StationId = stationID
+	event.Body = &events.Event_Ocpp201{Ocpp201: new(events201.Event)}
+
+	if log.Append(event) || len(log.Events()) != 0 ||
+		len(log.Now().Stations()) != 0 {
+		t.Error("the Log keeps an event of OCPP 2.0.1")
 	}
 }

@@ -9,7 +9,6 @@ import (
 
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
-	"google.golang.org/protobuf/types/dynamicpb"
 )
 
 // itemsPerMessage is the Variable that holds the most items that one request
@@ -140,7 +139,7 @@ func limitedAction(result variableResult) string {
 // allows.
 func (l *limits) split(
 	stationID, action string,
-	request *dynamicpb.Message,
+	request proto.Message,
 ) []proto.Message {
 	limit, isKnown := l.values.Load(limitKey{
 		stationID: strings.ToLower(stationID), action: action,
@@ -151,8 +150,11 @@ func (l *limits) split(
 		return []proto.Message{request}
 	}
 
-	field := request.Descriptor().Fields().ByName(limitedLists[action].field)
-	list := request.Get(field).List()
+	field := request.ProtoReflect().
+		Descriptor().
+		Fields().
+		ByName(limitedLists[action].field)
+	list := request.ProtoReflect().Get(field).List()
 
 	if list.Len() <= most {
 		return []proto.Message{request}
@@ -166,10 +168,10 @@ func (l *limits) split(
 	parts := []proto.Message{}
 
 	for some := range slices.Chunk(items, most) {
-		part := proto.CloneOf(request)
-		part.Clear(field)
+		part := proto.Clone(request)
+		part.ProtoReflect().Clear(field)
 
-		target := part.Mutable(field).List()
+		target := part.ProtoReflect().Mutable(field).List()
 		for _, item := range some {
 			target.Append(item)
 		}

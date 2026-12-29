@@ -6,7 +6,8 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
+	events16 "github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
 )
 
@@ -55,13 +56,13 @@ func TestSummarizeStation(t *testing.T) {
 			"StatusNotification", "connector 1   Available",
 		},
 		{
-			&events.Event{Body: &events.Event_CallRefused{
-				CallRefused: &events.CallRefused{
+			of16(&events16.Event{Body: &events16.Event_CallRefused{
+				CallRefused: &events16.CallRefused{
 					Action: "Heartbeat", UniqueId: "7", Payload: `{"a":1}`,
 					ErrorCode:        "FormationViolation",
 					ErrorDescription: "a: not allowed",
 				},
-			}},
+			}}),
 			callRefused,
 			"Heartbeat   FormationViolation   a: not allowed",
 		},
@@ -73,17 +74,21 @@ func TestSummarizeStation(t *testing.T) {
 func TestSummarizeProgress(t *testing.T) {
 	t.Parallel()
 
-	upload := func(status events.DiagnosticsStatus) *events.Event {
-		return &events.Event{Body: &events.Event_DiagnosticsStatusNotification{
-			DiagnosticsStatusNotification: &events.
-				DiagnosticsStatusNotification{Status: status},
-		}}
+	upload := func(status events16.DiagnosticsStatus) *events.Event {
+		return of16(
+			&events16.Event{Body: &events16.Event_DiagnosticsStatusNotification{
+				DiagnosticsStatusNotification: &events16.
+					DiagnosticsStatusNotification{Status: status},
+			}},
+		)
 	}
-	update := func(status events.FirmwareStatus) *events.Event {
-		return &events.Event{Body: &events.Event_FirmwareStatusNotification{
-			FirmwareStatusNotification: &events.
-				FirmwareStatusNotification{Status: status},
-		}}
+	update := func(status events16.FirmwareStatus) *events.Event {
+		return of16(
+			&events16.Event{Body: &events16.Event_FirmwareStatusNotification{
+				FirmwareStatusNotification: &events16.
+					FirmwareStatusNotification{Status: status},
+			}},
+		)
 	}
 	colors := newTheme(true)
 
@@ -93,28 +98,28 @@ func TestSummarizeProgress(t *testing.T) {
 		ink color.Color
 	}{
 		{told{
-			upload(events.DiagnosticsStatus_DIAGNOSTICS_STATUS_UPLOADING),
+			upload(events16.DiagnosticsStatus_DIAGNOSTICS_STATUS_UPLOADING),
 			diagnosticsStatus, "Uploading",
 		}, colors.waiting},
 		{told{
-			upload(events.DiagnosticsStatus_DIAGNOSTICS_STATUS_UPLOADED),
+			upload(events16.DiagnosticsStatus_DIAGNOSTICS_STATUS_UPLOADED),
 			diagnosticsStatus, "Uploaded",
 		}, colors.available},
 		{told{
-			upload(events.
+			upload(events16.
 				DiagnosticsStatus_DIAGNOSTICS_STATUS_UPLOAD_FAILED),
 			diagnosticsStatus, "UploadFailed",
 		}, colors.faulted},
 		{told{
-			update(events.FirmwareStatus_FIRMWARE_STATUS_INSTALLED),
+			update(events16.FirmwareStatus_FIRMWARE_STATUS_INSTALLED),
 			firmwareStatus, "Installed",
 		}, colors.available},
 		{told{
-			update(events.FirmwareStatus_FIRMWARE_STATUS_DOWNLOAD_FAILED),
+			update(events16.FirmwareStatus_FIRMWARE_STATUS_DOWNLOAD_FAILED),
 			firmwareStatus, "DownloadFailed",
 		}, colors.faulted},
 		{told{
-			update(events.
+			update(events16.
 				FirmwareStatus_FIRMWARE_STATUS_INSTALLATION_FAILED),
 			firmwareStatus, "InstallationFailed",
 		}, colors.faulted},
@@ -135,35 +140,42 @@ func TestSummarizeSecurity(t *testing.T) {
 	t.Parallel()
 
 	info := "old root"
+	notification := &events16.SecurityEventNotification{
+		Type:     "InvalidCentralSystemCertificate",
+		TechInfo: &info,
+	}
 
 	wantSummaries(t, []told{
 		{
-			&events.Event{Body: &events.Event_SecurityEventNotification{
-				SecurityEventNotification: &events.SecurityEventNotification{
-					Type:     "InvalidCentralSystemCertificate",
-					TechInfo: &info,
-				},
-			}},
-			securityEvent, "InvalidCentralSystemCertificate   old root",
+			of16(
+				&events16.Event{Body: &events16.Event_SecurityEventNotification{
+					SecurityEventNotification: notification,
+				}},
+			),
+			securityEvent,
+			"InvalidCentralSystemCertificate   old root",
 		},
 		{
-			&events.Event{Body: &events.Event_LogStatusNotification{
-				LogStatusNotification: &events.LogStatusNotification{
+			of16(&events16.Event{Body: &events16.Event_LogStatusNotification{
+				LogStatusNotification: &events16.LogStatusNotification{
 					Status: uploadLogUploaded,
 				},
-			}},
+			}}),
 			logStatus, "Uploaded",
 		},
 		{
-			&events.Event{
-				Body: &events.Event_SignedFirmwareStatusNotification{
-					SignedFirmwareStatusNotification: &events.
-						SignedFirmwareStatusNotification{
-						Status: signedFirmwareInvalid,
+			of16(
+				&events16.Event{
+					Body: &events16.Event_SignedFirmwareStatusNotification{
+						SignedFirmwareStatusNotification: &events16.
+							SignedFirmwareStatusNotification{
+							Status: signedFirmwareInvalid,
+						},
 					},
 				},
-			},
-			signedFirmwareStatus, "InvalidSignature",
+			),
+			signedFirmwareStatus,
+			"InvalidSignature",
 		},
 	})
 }
@@ -179,29 +191,29 @@ func TestSummarizeTransaction(t *testing.T) {
 			"MeterValues", "connector 2   22.0 kW   SoC 38%",
 		},
 		{
-			&events.Event{Body: &events.Event_MeterValues{
-				MeterValues: &events.MeterValues{ConnectorId: 1},
-			}},
+			of16(&events16.Event{Body: &events16.Event_MeterValues{
+				MeterValues: &events16.MeterValues{ConnectorId: 1},
+			}}),
 			"MeterValues", "connector 1",
 		},
 		{
-			&events.Event{Body: &events.Event_StopTransaction{
-				StopTransaction: &events.StopTransaction{
+			of16(&events16.Event{Body: &events16.Event_StopTransaction{
+				StopTransaction: &events16.StopTransaction{
 					TransactionId: 7, MeterStop: 129600,
 					Reason: types.Reason_REASON_EV_DISCONNECTED,
 				},
-			}},
+			}}),
 			"StopTransaction",
 			"transaction 7   meterStop 129600 Wh   EVDisconnected",
 		},
 		{
-			&events.Event{Body: &events.Event_DataTransfer{
-				DataTransfer: &events.DataTransfer{
+			of16(&events16.Event{Body: &events16.Event_DataTransfer{
+				DataTransfer: &events16.DataTransfer{
 					VendorId: "com.example", MessageId: &message,
 					Status: types.
 						DataTransferStatus_DATA_TRANSFER_STATUS_ACCEPTED,
 				},
-			}},
+			}}),
 			"DataTransfer", "com.example   Hello   Accepted",
 		},
 		{&events.Event{}, "Unknown event", ""},

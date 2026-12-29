@@ -5,8 +5,9 @@ import (
 	"net/http"
 
 	"github.com/evcorehq/ocppapi/ocpp21/types"
+	"github.com/evcorehq/ocppapi/specjson"
 	"github.com/evcorehq/tcsms/internal/httpjson"
-	"github.com/evcorehq/tcsms/internal/specjson"
+	"github.com/evcorehq/tcsms/internal/txlimit"
 )
 
 // The patterns of the routes, as [http.ServeMux] takes them.
@@ -52,9 +53,9 @@ func (h handler) putLimit(writer http.ResponseWriter, request *http.Request) {
 
 	limit := new(types.TransactionLimitType)
 
-	err := specjson.Read(body, limit)
+	err := specjson.Unmarshal(body, limit)
 	if err == nil {
-		err = specjson.CheckLimit(limit)
+		err = txlimit.Check(limit)
 	}
 
 	if err != nil {

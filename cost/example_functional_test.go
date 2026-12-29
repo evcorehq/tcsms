@@ -6,7 +6,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/evcorehq/ocppapi/ocpp201/data"
+	"github.com/evcorehq/ocppapi/data"
+	data201 "github.com/evcorehq/ocppapi/ocpp201/data"
 	"github.com/evcorehq/ocppapi/ocpp201/messages"
 	"github.com/evcorehq/ocppapi/ocpp201/types"
 	"github.com/evcorehq/tcsms/cost"
@@ -20,10 +21,12 @@ type meterAtStart struct{ value string }
 func (m meterAtStart) GetTransaction(
 	context.Context, *data.GetTransactionRequest, ...grpc.CallOption,
 ) (*data.GetTransactionResponse, error) {
-	started := new(data.Transaction)
+	started := new(data201.Transaction)
 	started.Started = eventWithMeter(m.value)
 
-	return &data.GetTransactionResponse{Transaction: started}, nil
+	return &data.GetTransactionResponse{Transaction: &data.Transaction{
+		Transaction: &data.Transaction_Ocpp201{Ocpp201: started},
+	}}, nil
 }
 
 // eventWithMeter returns an event of transaction T1 with the energy register,

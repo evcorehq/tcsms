@@ -6,7 +6,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/evcorehq/ocppapi/ocpp21/data"
+	"github.com/evcorehq/ocppapi/data"
+	data21 "github.com/evcorehq/ocppapi/ocpp21/data"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
 	"github.com/evcorehq/tcsms/cost"
@@ -25,10 +26,12 @@ func (e engine21) GetTransaction(
 	...grpc.CallOption,
 ) (*data.GetTransactionResponse, error) {
 	return &data.GetTransactionResponse{Transaction: &data.Transaction{
-		TransactionId: transactionID,
-		Started:       e.started,
-		Ended:         nil,
-		Updated:       nil,
+		Transaction: &data.Transaction_Ocpp21{Ocpp21: &data21.Transaction{
+			TransactionId: transactionID,
+			Started:       e.started,
+			Ended:         nil,
+			Updated:       nil,
+		}},
 	}}, e.err
 }
 

@@ -7,7 +7,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/evcorehq/ocppapi/ocpp201/data"
+	"github.com/evcorehq/ocppapi/data"
+	data201 "github.com/evcorehq/ocppapi/ocpp201/data"
 	"github.com/evcorehq/ocppapi/ocpp201/messages"
 	"github.com/evcorehq/ocppapi/ocpp201/types"
 	"github.com/evcorehq/tcsms/cost"
@@ -40,7 +41,7 @@ type event = messages.TransactionEventRequest
 // engine has one transaction.
 type engine struct {
 	err         error
-	transaction *data.Transaction
+	transaction *data201.Transaction
 }
 
 func (e engine) GetTransaction(
@@ -53,12 +54,14 @@ func (e engine) GetTransaction(
 		return nil, errEngine
 	}
 
-	return &data.GetTransactionResponse{Transaction: e.transaction}, e.err
+	return &data.GetTransactionResponse{Transaction: &data.Transaction{
+		Transaction: &data.Transaction_Ocpp201{Ocpp201: e.transaction},
+	}}, e.err
 }
 
 // having returns an engine with the events of the transaction.
 func having(started *event, updated ...*event) engine {
-	return engine{err: nil, transaction: &data.Transaction{
+	return engine{err: nil, transaction: &data201.Transaction{
 		TransactionId: transactionID,
 		Started:       started,
 		Ended:         nil,
@@ -109,7 +112,7 @@ func other() []*types.SampledValueType {
 
 // calculator returns a Calculator with a price.
 func calculator(
-	t *testing.T, perKWh string, transactions cost.Transactions201,
+	t *testing.T, perKWh string, transactions cost.Transactions,
 ) *cost.Calculator201 {
 	t.Helper()
 

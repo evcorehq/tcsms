@@ -101,8 +101,8 @@ github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
 github.com/ebitengine/purego v0.10.1 h1:dewVBCBT2GaMu1SrNTYxQhgQBethzfhiwvZiLGP/qyY=
 github.com/ebitengine/purego v0.10.1/go.mod h1:iIjxzd6CiRiOG0UyXP+V1+jWqUXVjPKLAI0mRfJZTmQ=
-github.com/evcorehq/ocppapi v0.4.0 h1:8BrWvRpfk6i1Ifk0+MoNFY/cUDnWLLbDM+/CSgqBI+U=
-github.com/evcorehq/ocppapi v0.4.0/go.mod h1:1chYwCc2Oi8VC7BRUBVit8Ic9rXG/20mwqNSIqnuav0=
+github.com/evcorehq/ocppapi v0.5.1-0.20261229051907-075a817de115 h1:7LfCjOygeOHWTQTO8wh+L7uu3xCkSIqWluMm7G/Xeag=
+github.com/evcorehq/ocppapi v0.5.1-0.20261229051907-075a817de115/go.mod h1:1chYwCc2Oi8VC7BRUBVit8Ic9rXG/20mwqNSIqnuav0=
 github.com/evcorehq/testkit v0.1.0 h1:OdR+iAOV0k9I2HLTamfnicf1nQZfXnoZuY53ZmWbY1c=
 github.com/evcorehq/testkit v0.1.0/go.mod h1:hpDK7rswDD3Pwil02PVTJR2NoGldqXxOjlZoQaWqOXs=
 github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeORc=

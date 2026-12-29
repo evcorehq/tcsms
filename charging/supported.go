@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/evcorehq/ocppapi/ocpp21/command"
+	"github.com/evcorehq/ocppapi/command"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
 	"google.golang.org/protobuf/proto"
 )

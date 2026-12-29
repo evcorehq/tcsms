@@ -6,10 +6,8 @@ import "github.com/evcorehq/tcsms/commandapi"
 
 Package commandapi serves the operator commands of tcsms over HTTP. An operator,
 or a test rig that plays the operator, asks the CSMS to send an OCPP operation
-to a station; the CSMS sends it through the Command API of the engine (packages
-github.com/evcorehq/ocppapi/ocpp16/command,
-github.com/evcorehq/ocppapi/ocpp201/command and
-github.com/evcorehq/ocppapi/ocpp21/command) and returns the station's answer.
+to a station. The CSMS sends it through the Command API of the engine (package
+github.com/evcorehq/ocppapi/command) and returns the station's answer.
 
 There is one route:
 
@@ -17,25 +15,33 @@ There is one route:
 POST /stations/{id}/commands/{action}
 ```
 
-id is the identity of the station, percent-encoded. action is the name the spec
-gives the operation, one of those that the CSMS sends in the OCPP version of the
-station. The version is the one of its last connection, and the handler asks the
-engine for it (Administration API, GetStation).
+id is the identity of the station, percent-encoded. action is the name of a
+message that the CSMS sends. The operator does not say the OCPP version: the
+engine knows it from the connection of the station.
 
-- OCPP 1.6: the operations that the Central System initiates (chapter 5) and
-  those of the OCPP 1.6 Security Whitepaper.
-- OCPP 2.0.1 and 2.1: the messages that the CSMS sends (Part 2, chapter
-  Messages).
+The body is the payload of the request as OCPP 2.1 writes it (Part 2, chapter
+Messages), for a station of every version. The engine puts it in the words of
+the version of the station. The messages that only OCPP 1.6 has, such as
+ChangeConfiguration, have the payload of OCPP 1.6.
 
-The body is the JSON payload of the action's .req message, written as the spec
-writes it, and the answer is the payload of the .conf message that the station
-sent:
+The answer is the payload of the response, with one more member, exchange: the
+CALL that the station got and the CALLRESULT that it sent, as they went over the
+wire. Its member omitted has the required fields that the version of the station
+has no place for:
 
 ```text
-POST /stations/CP001/commands/Reset
-{"type": "Soft"}
+POST /stations/CP001/commands/RequestStopTransaction
+{"transactionId": "4182"}
 
-200 {"status": "Accepted"}
+200 {
+  "status": "Accepted",
+  "exchange": {
+    "ocppVersion": "1.6",
+    "action": "RemoteStopTransaction",
+    "request": {"transactionId": 4182},
+    "response": {"status": "Accepted"}
+  }
+}
 ```
 
 Commands to one station run one after the other, as the engine sends them.
@@ -61,8 +67,8 @@ import (
     "net/http/httptest"
     "strings"
 
-    "github.com/evcorehq/ocppapi/admin"
-    "github.com/evcorehq/ocppapi/ocpp16/command"
+    "github.com/evcorehq/ocppapi/command"
+    "github.com/evcorehq/ocppapi/ocpp21/types"
     "github.com/evcorehq/tcsms/commandapi"
     "google.golang.org/grpc"
     "google.golang.org/grpc/credentials/insecure"
@@ -77,25 +83,10 @@ func (engine) Reset(
     context.Context,
     *command.ResetRequest,
 ) (*command.ResetResponse, error) {
-    return &command.ResetResponse{
-        Status: command.ResetStatus_RESET_STATUS_ACCEPTED,
-    }, nil
-}
+    answer := new(command.ResetResponse)
+    answer.Status = types.ResetStatusEnumType_RESET_STATUS_ENUM_TYPE_ACCEPTED
 
-// stations stands in for the engine's Administration API: every station uses
-// OCPP 1.6.
-type stations struct {
-    admin.UnimplementedAdministrationServiceServer
-}
-
-func (stations) GetStation(
-    context.Context,
-    *admin.GetStationRequest,
-) (*admin.GetStationResponse, error) {
-    station := new(admin.Station)
-    station.Subprotocol = "ocpp1.6"
-
-    return &admin.GetStationResponse{Station: station}, nil
+    return answer, nil
 }
 
 // The operator asks the CSMS to soft-reset Charge Point CP001.
@@ -107,11 +98,6 @@ func main() {
     command.RegisterCommandServiceServer(server, engine{
         UnimplementedCommandServiceServer: command.
             UnimplementedCommandServiceServer{},
-    })
-
-    admin.RegisterAdministrationServiceServer(server, stations{
-        UnimplementedAdministrationServiceServer: admin.
-            UnimplementedAdministrationServiceServer{},
     })
 
     go func() { _ = server.Serve(listener) }()

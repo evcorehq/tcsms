@@ -8,7 +8,7 @@ import (
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
 )
 
 // The sizes of the Conversation screen, in cells.
@@ -115,7 +115,8 @@ func (m *Model) foldRuns(own []*events.Event) []turn {
 
 // sameRun tells if two events are both MeterValues.
 func sameRun(first, other *events.Event) bool {
-	return first.GetMeterValues() != nil && other.GetMeterValues() != nil
+	return first.GetOcpp16().GetMeterValues() != nil &&
+		other.GetOcpp16().GetMeterValues() != nil
 }
 
 // fold returns the turns of a run of MeterValues, or of one other event.

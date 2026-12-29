@@ -13,8 +13,9 @@ import (
 	"time"
 
 	"github.com/evcorehq/ocppapi/ocpp21/types"
+	"github.com/evcorehq/ocppapi/specjson"
 	"github.com/evcorehq/tcsms/internal/httpjson"
-	"github.com/evcorehq/tcsms/internal/specjson"
+	"github.com/evcorehq/tcsms/internal/txlimit"
 	"github.com/evcorehq/tcsms/payment"
 )
 
@@ -109,9 +110,9 @@ func (h *handler) terminal(
 
 	limit := new(types.TransactionLimitType)
 
-	err := specjson.Read(body.Limit, limit)
+	err := specjson.Unmarshal(body.Limit, limit)
 	if err == nil {
-		err = specjson.CheckLimit(limit)
+		err = txlimit.Check(limit)
 	}
 
 	if err != nil {
@@ -213,7 +214,7 @@ func queryLimit(query url.Values) (*types.TransactionLimitType, bool) {
 		return nil, true
 	}
 
-	return limit, specjson.CheckLimit(limit) == nil
+	return limit, txlimit.Check(limit) == nil
 }
 
 // keep keeps an order until the driver authorizes the payment, and returns its

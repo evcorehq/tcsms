@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
 )
 
 // maxPowerSamples is the number of samples that [Fleet.Power] keeps.

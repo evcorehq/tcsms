@@ -3,7 +3,7 @@ package fleet
 import (
 	"slices"
 
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
 )
 
 // minLimit is the smallest number of events a Log keeps.
@@ -37,8 +37,13 @@ func NewLog(limit int) *Log {
 
 // Append adds event and applies it to the state. It reports whether the
 // event is new: the Events API can deliver one twice, and the Log then
-// ignores it. The Log keeps event, so the caller must not change it.
+// ignores it. It also ignores the event of a station that does not speak OCPP
+// 1.6. The Log keeps event, so the caller must not change it.
 func (l *Log) Append(event *events.Event) bool {
+	if event.GetOcpp16() == nil {
+		return false
+	}
+
 	eventID := event.GetEventId()
 
 	_, repeated := l.seen[eventID]

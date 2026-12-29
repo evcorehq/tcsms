@@ -4,34 +4,22 @@ import (
 	"context"
 	"math/big"
 
-	"github.com/evcorehq/ocppapi/ocpp21/data"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"google.golang.org/grpc"
 )
-
-// Transactions21 gives the events of a transaction of OCPP 2.1 that the
-// engine has. The client of its Data API is one.
-type Transactions21 interface {
-	GetTransaction(
-		ctx context.Context,
-		request *data.GetTransactionRequest,
-		options ...grpc.CallOption,
-	) (*data.GetTransactionResponse, error)
-}
 
 // Calculator21 gives the running and the final cost of transactions of OCPP
 // 2.1. Build it with [NewCalculator21]. It is safe for concurrent use when
-// its Transactions21 are.
+// its Transactions are.
 type Calculator21 struct {
-	transactions Transactions21
+	transactions Transactions
 	tariff       Tariff
 }
 
 // NewCalculator21 returns a Calculator21 that uses tariff.
 func NewCalculator21(
 	tariff Tariff,
-	transactions Transactions21,
+	transactions Transactions,
 ) *Calculator21 {
 	return &Calculator21{transactions: transactions, tariff: tariff}
 }
@@ -56,17 +44,10 @@ func (c *Calculator21) earlier(
 	stationID string,
 	event *messages.TransactionEventRequest,
 ) []*big.Rat {
-	answer, err := c.transactions.GetTransaction(
-		ctx, &data.GetTransactionRequest{
-			StationId:     stationID,
-			TransactionId: event.GetTransactionInfo().GetTransactionId(),
-		},
-	)
-	if err != nil {
-		return nil
-	}
-
-	transaction := answer.GetTransaction()
+	transaction := transactionOf(
+		ctx, c.transactions, stationID,
+		event.GetTransactionInfo().GetTransactionId(),
+	).GetOcpp21()
 
 	return append(
 		readings21(transaction.GetStarted()),

@@ -8,7 +8,7 @@ import (
 	"github.com/evcorehq/ocppapi/ocpp201/types"
 	messages21 "github.com/evcorehq/ocppapi/ocpp21/messages"
 	types21 "github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/tcsms/internal/specjson"
+	"github.com/evcorehq/ocppapi/specjson"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
@@ -46,7 +46,11 @@ func genericStatus(isAccepted bool) types.GenericStatusEnumType {
 // convert writes a message or data type of a station into the same one of OCPP
 // 2.1. One that breaks a rule of the spec is the gRPC error InvalidArgument.
 func convert(from, target proto.Message) error {
-	err := specjson.Convert(from, target)
+	payload, err := specjson.Marshal(from)
+	if err == nil {
+		err = specjson.Unmarshal(payload, target)
+	}
+
 	if err != nil {
 		return status.Error(codes.InvalidArgument, err.Error())
 	}

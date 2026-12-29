@@ -10,7 +10,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	events16 "github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
 	"github.com/evcorehq/tcsms/token"
 	"github.com/evcorehq/tcsms/tokenapi"
@@ -43,19 +43,19 @@ func withTable(t *testing.T, tokens map[token.ID]token.Status) *Model {
 
 // refuse sends a transaction that the Decider did not accept.
 func refuse(model *Model, eventID, idTag string) {
-	model.Update(eventsMsg{{
-		EventId: eventID, StationId: "CP 1",
-		ReceivedAt: timestamppb.New(time.Now()),
-		Body: &events.Event_StartTransaction{
-			StartTransaction: &events.StartTransaction{
-				IdTag: idTag,
-				IdTagInfo: &types.IdTagInfo{
-					Status: types.
-						AuthorizationStatus_AUTHORIZATION_STATUS_INVALID,
-				},
-			},
+	const invalid = types.AuthorizationStatus_AUTHORIZATION_STATUS_INVALID
+
+	refused := of16(&events16.Event{Body: &events16.Event_StartTransaction{
+		StartTransaction: &events16.StartTransaction{
+			IdTag:     idTag,
+			IdTagInfo: &types.IdTagInfo{Status: invalid},
 		},
 	}})
+	refused.EventId = eventID
+	refused.StationId = "CP 1"
+	refused.ReceivedAt = timestamppb.New(time.Now())
+
+	model.Update(eventsMsg{refused})
 }
 
 // hides fails for each text that the screen shows.

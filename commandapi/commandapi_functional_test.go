@@ -5,21 +5,19 @@ package commandapi_test
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path"
 	"strings"
 	"testing"
 
-	"github.com/evcorehq/ocppapi/admin"
-	"github.com/evcorehq/ocppapi/ocpp16/command"
-	"github.com/evcorehq/ocppapi/ocpp16/types"
+	"github.com/evcorehq/ocppapi/command"
+	"github.com/evcorehq/ocppapi/ocpp21/types"
+	"github.com/evcorehq/ocppapi/specjson"
 	"github.com/evcorehq/tcsms/commandapi"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -29,47 +27,27 @@ const (
 	stationPath = "/stations/CP%201%2FA/commands/"
 	pathReset   = stationPath + "Reset"
 	softReset   = `{"type":"Soft"}`
+	accepted    = `{"status":"Accepted"}`
 	emptyJSON   = `{}`
 	newline     = "\n"
-	// connectorID and chargingProfileID are the ids of
-	// TestRemoteStartTransaction.
-	connectorID       = 1
-	chargingProfileID = 7
+	evseID      = 1
+	first       = 0
 	// maxBodyBytes is the largest body the API reads, 64 KiB.
 	maxBodyBytes = 64 << 10
-)
-
-// The enumeration values of TestRemoteStartTransaction.
-const (
-	txProfile = types.
-			ChargingProfilePurposeType_CHARGING_PROFILE_PURPOSE_TYPE_TX_PROFILE
-	absolute = types.
-			ChargingProfileKindType_CHARGING_PROFILE_KIND_TYPE_ABSOLUTE
-	amperes = types.ChargingRateUnitType_CHARGING_RATE_UNIT_TYPE_A
 )
 
 // errNoAnswer reports a fake engine with no answer of the right type.
 var errNoAnswer = errors.New("fake engine: no answer of this type")
 
-// The subprotocols of a station.
-const (
-	ocpp16  = "ocpp1.6"
-	ocpp201 = "ocpp2.0.1"
-	ocpp21  = "ocpp2.1"
-)
-
-// fakeEngine is a connection to an engine whose station uses the subprotocol
-// version. It keeps the last command, and answers it with answer, in protobuf
-// JSON, and err.
+// fakeEngine is a connection to an engine. It keeps the last command, and
+// answers it with answer, in the JSON of the spec, or with err.
 type fakeEngine struct {
 	grpc.ClientConnInterface
 
-	request    proto.Message
-	err        error
-	stationErr error
-	version    string
-	answer     string
-	method     string
+	request proto.Message
+	err     error
+	answer  string
+	method  string
 }
 
 func (f *fakeEngine) Invoke(
@@ -78,13 +56,6 @@ func (f *fakeEngine) Invoke(
 	args, reply any,
 	_ ...grpc.CallOption,
 ) error {
-	if station, ok := reply.(*admin.GetStationResponse); ok {
-		station.Station = new(admin.Station)
-		station.Station.Subprotocol = f.version
-
-		return f.stationErr
-	}
-
 	request, isRequest := args.(proto.Message)
 	answer, isAnswer := reply.(proto.Message)
 
@@ -95,53 +66,22 @@ func (f *fakeEngine) Invoke(
 	f.method = path.Base(method)
 	f.request = request
 
-	err := protojson.Unmarshal([]byte(f.answer), answer)
-	if err != nil {
-		return fmt.Errorf("fake engine: %w", err)
+	if f.err != nil {
+		return f.err
 	}
 
-	return f.err
+	//nolint:wrapcheck // a fake
+	return specjson.Unmarshal([]byte(f.answer), answer)
 }
 
 // newEngine returns a fake engine that answers with answer.
-func newEngine(version, answer string) *fakeEngine {
+func newEngine(answer string) *fakeEngine {
 	return &fakeEngine{
 		ClientConnInterface: nil,
 		request:             nil,
 		err:                 nil,
-		stationErr:          nil,
-		version:             version,
 		answer:              answer,
 		method:              "",
-	}
-}
-
-// answering returns a fake engine that answers with answer to the commands of
-// an OCPP 1.6 station.
-func answering(t *testing.T, answer proto.Message) *fakeEngine {
-	t.Helper()
-
-	text, err := protojson.Marshal(answer)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return newEngine(ocpp16, string(text))
-}
-
-// wantRequest checks that the engine got a message with the content of want.
-func wantRequest(t *testing.T, engine *fakeEngine, want proto.Message) {
-	t.Helper()
-
-	got := want.ProtoReflect().New().Interface()
-
-	encoded, err := proto.Marshal(engine.request)
-	if err == nil {
-		err = proto.Unmarshal(encoded, got)
-	}
-
-	if err != nil || !proto.Equal(got, want) {
-		t.Errorf("engine got %v, %v; want %v", got, err, want)
 	}
 }
 
@@ -181,110 +121,98 @@ func serve(
 	return recorder.Code, recorder.Body.String()
 }
 
-// Reset.req and Reset.conf (OCPP 1.6 sections 6.37 and 6.38): the spec's
-// enumeration values on the wire, the proto values to the engine.
+// The engine gets the request with the station of the path. The answer is the
+// response, with the CALL and the CALLRESULT as they went over the wire.
 func TestReset(t *testing.T) {
 	t.Parallel()
 
-	engine := answering(t, &command.ResetResponse{
-		Status: command.ResetStatus_RESET_STATUS_ACCEPTED,
-	})
+	const answer = `{"exchange":{"action":"Reset","ocppVersion":"1.6",` +
+		`"request":{"type":"Soft"},"response":{"status":"Accepted"}},` +
+		`"status":"Accepted"}`
+
+	engine := newEngine(answer)
 
 	code, body := post(t, engine, http.MethodPost, pathReset, softReset)
-	if code != http.StatusOK || body != `{"status":"Accepted"}`+newline {
-		t.Fatalf("POST Reset = %d %q; want 200 Accepted", code, body)
+	if code != http.StatusOK || body != answer+newline {
+		t.Fatalf("POST Reset = %d %q; want 200 %s", code, body, answer)
 	}
 
-	wantRequest(t, engine, &command.ResetRequest{
-		StationId: stationID,
-		Type:      command.ResetType_RESET_TYPE_SOFT,
-	})
+	request, isReset := engine.request.(*command.ResetRequest)
+	if !isReset || engine.method != "Reset" ||
+		request.GetStationId() != stationID ||
+		request.GetType() != command.ResetEnumType_RESET_ENUM_TYPE_SOFT {
+		t.Errorf("engine got %s %v", engine.method, engine.request)
+	}
 }
 
-// RemoteStartTransaction.req with a charging profile (OCPP 1.6 sections
-// 6.33 and 7.7): nested enumerations, and decimals kept digit for digit.
-func TestRemoteStartTransaction(t *testing.T) {
+// RequestStartTransaction with a charging profile (OCPP 2.1, Messages, section
+// 1.68): nested enumerations, and decimals kept digit for digit.
+func TestRequestStartTransaction(t *testing.T) {
 	t.Parallel()
 
-	engine := answering(t, &command.RemoteStartTransactionResponse{
-		Status: command.RemoteStartStopStatus_REMOTE_START_STOP_STATUS_REJECTED,
-	})
+	engine := newEngine(`{"status":"Rejected"}`)
 
-	payload := `{"connectorId":1,"idTag":"04A2B3C4","chargingProfile":{` +
-		`"chargingProfileId":7,"stackLevel":0,` +
-		`"chargingProfilePurpose":"TxProfile",` +
-		`"chargingProfileKind":"Absolute","chargingSchedule":{` +
-		`"chargingRateUnit":"A","minChargingRate":6.1,` +
-		`"chargingSchedulePeriod":[{"startPeriod":0,"limit":16.25}]}}}`
+	const payload = `{"evseId":1,"idToken":{"idToken":"04A2B3C4",` +
+		`"type":"ISO14443"},"remoteStartId":7,"chargingProfile":{"id":7,` +
+		`"stackLevel":0,"chargingProfilePurpose":"TxProfile",` +
+		`"chargingProfileKind":"Absolute","chargingSchedule":[{"id":1,` +
+		`"chargingRateUnit":"A","minChargingRate":6.10,` +
+		`"chargingSchedulePeriod":[{"startPeriod":0,"limit":16.25}]}]}}`
 
 	code, body := post(t, engine, http.MethodPost,
-		stationPath+"RemoteStartTransaction", payload)
+		stationPath+"RequestStartTransaction", payload)
 	if code != http.StatusOK || body != `{"status":"Rejected"}`+newline {
-		t.Fatalf("POST RemoteStartTransaction = %d %q", code, body)
+		t.Fatalf("POST RequestStartTransaction = %d %q", code, body)
 	}
 
-	connector := int32(connectorID)
-	minRate := "6.1"
-	//nolint:exhaustruct_v5 // the fields the payload sets; the rest is zero
-	want := &command.RemoteStartTransactionRequest{
-		StationId:   stationID,
-		ConnectorId: &connector,
-		IdTag:       "04A2B3C4",
-		ChargingProfile: &types.ChargingProfile{
-			ChargingProfileId:      chargingProfileID,
-			ChargingProfilePurpose: txProfile,
-			ChargingProfileKind:    absolute,
-			ChargingSchedule: &types.ChargingSchedule{
-				ChargingRateUnit: amperes,
-				MinChargingRate:  &minRate,
-				ChargingSchedulePeriod: []*types.ChargingSchedulePeriod{
-					{Limit: "16.25"},
-				},
-			},
-		},
-	}
+	request, isStart := engine.request.(*command.RequestStartTransactionRequest)
+	profile := request.GetChargingProfile()
+	schedule := profile.GetChargingSchedule()[first]
 
-	wantRequest(t, engine, want)
-}
-
-// GetConfiguration.conf (OCPP 1.6 sections 6.24 and 7.18): lists and
-// nested messages come back with the spec's member names, and the required
-// readonly is there even when false.
-func TestGetConfiguration(t *testing.T) {
-	t.Parallel()
-
-	value := "60"
-	engine := answering(t, &command.GetConfigurationResponse{
-		ConfigurationKey: []*command.KeyValue{
-			{Key: "HeartbeatInterval", Readonly: false, Value: &value},
-		},
-		UnknownKey: []string{"Foo"},
-	})
-
-	code, body := post(t, engine, http.MethodPost,
-		stationPath+"GetConfiguration", `{"key":["HeartbeatInterval","Foo"]}`)
-
-	want := `{"configurationKey":[{"key":"HeartbeatInterval",` +
-		`"readonly":false,"value":"60"}],` +
-		`"unknownKey":["Foo"]}` + newline
-	if code != http.StatusOK || body != want {
-		t.Fatalf("POST GetConfiguration = %d %q; want 200 %q",
-			code, body, want)
+	if !isStart || request.GetEvseId() != evseID ||
+		request.GetIdToken().GetIdToken() != "04A2B3C4" ||
+		profile.GetChargingProfilePurpose() != types.
+			ChargingProfilePurposeEnumType_CHARGING_PROFILE_PURPOSE_ENUM_TYPE_TX_PROFILE ||
+		schedule.GetMinChargingRate() != "6.10" ||
+		schedule.GetChargingSchedulePeriod()[first].GetLimit() != "16.25" {
+		t.Errorf("engine got %v; want %s", engine.request, payload)
 	}
 }
 
-// UnlockConnector.conf (OCPP 1.6 section 6.52): a status of two words.
-func TestUnlockConnector(t *testing.T) {
+// Each command of the Command API has a route, also the ones that one version
+// only has.
+func TestCommands(t *testing.T) {
 	t.Parallel()
 
-	engine := answering(t, &command.UnlockConnectorResponse{
-		Status: command.UnlockStatus_UNLOCK_STATUS_UNLOCK_FAILED,
-	})
+	for action, test := range map[string]struct{ request, response string }{
+		"GetConfiguration": {
+			`{"key":["HeartbeatInterval","Foo"]}`,
+			`{"configurationKey":[{"key":"HeartbeatInterval",` +
+				`"readonly":false,"value":"60"}],"unknownKey":["Foo"]}`,
+		},
+		"SetVariables": {
+			`{"setVariableData":[{"attributeValue":"5","component":` +
+				`{"name":"OCPPCommCtrlr"},"variable":` +
+				`{"name":"HeartbeatInterval"}}]}`,
+			`{"setVariableResult":[{"attributeStatus":"RebootRequired",` +
+				`"component":{"name":"OCPPCommCtrlr"},` +
+				`"variable":{"name":"HeartbeatInterval"}}]}`,
+		},
+		"UsePriorityCharging": {
+			`{"transactionId":"T1","activate":true}`,
+			`{"status":"NoProfile"}`,
+		},
+	} {
+		engine := newEngine(test.response)
 
-	code, body := post(t, engine, http.MethodPost,
-		stationPath+"UnlockConnector", `{"connectorId":1}`)
-	if code != http.StatusOK || body != `{"status":"UnlockFailed"}`+newline {
-		t.Fatalf("POST UnlockConnector = %d %q", code, body)
+		code, body := post(
+			t, engine, http.MethodPost, stationPath+action, test.request,
+		)
+		if code != http.StatusOK || body != test.response+newline ||
+			engine.method != action {
+			t.Errorf("%s = %d %q to %s; want 200 %s",
+				action, code, body, engine.method, test.response)
+		}
 	}
 }
 
@@ -322,8 +250,8 @@ func refusedRequests() map[string]refused {
 		"two values":      badReset(softReset + emptyJSON),
 		"unknown member":  badReset(`{"type":"Soft","x":true}`),
 		"unknown enum":    badReset(`{"type":"Medium"}`),
-		// The spec's enumerations are exact strings (OCPP 1.6 section
-		// 7.40, ResetType: Hard, Soft).
+		"no request":      badReset(""),
+		// The enumerations of the spec are exact strings.
 		"enum case":       badReset(`{"type":"soft"}`),
 		"enum punct":      badReset(`{"type":"So-ft"}`),
 		"enum zero value": badReset(`{"type":"Unspecified"}`),
@@ -342,9 +270,7 @@ func TestRefusedRequests(t *testing.T) {
 	t.Parallel()
 
 	for name, test := range refusedRequests() {
-		engine := answering(t, &command.ResetResponse{
-			Status: command.ResetStatus_RESET_STATUS_ACCEPTED,
-		})
+		engine := newEngine(accepted)
 
 		code, body := post(t, engine, test.method, test.target, test.body)
 		if code != test.wantCode {
@@ -356,24 +282,6 @@ func TestRefusedRequests(t *testing.T) {
 			t.Errorf("%s: the engine got %v; want nothing sent",
 				name, engine.request)
 		}
-	}
-}
-
-// A .conf with an enumeration at its proto zero value would come out as
-// "Unspecified", which no spec enumeration has: the API answers 502.
-func TestUnsetEnumInConf(t *testing.T) {
-	t.Parallel()
-
-	//nolint:exhaustruct_v5 // Status left unset on purpose
-	engine := answering(t, &command.ResetResponse{})
-
-	code, body := post(t, engine, http.MethodPost, pathReset, softReset)
-	if code != http.StatusBadGateway || strings.Contains(body, "Unspecified") {
-		t.Fatalf(
-			"POST Reset with an unset status = %d %q; want 502",
-			code,
-			body,
-		)
 	}
 }
 
@@ -391,7 +299,7 @@ func TestEngineErrors(t *testing.T) {
 	}
 
 	for grpcCode, want := range tests {
-		engine := newEngine(ocpp16, emptyJSON)
+		engine := newEngine(emptyJSON)
 		engine.err = status.Error(grpcCode, "engine says no")
 
 		code, body := post(t, engine, http.MethodPost, pathReset, softReset)
@@ -403,42 +311,6 @@ func TestEngineErrors(t *testing.T) {
 				body,
 				want,
 			)
-		}
-	}
-}
-
-// The version of a station comes from the engine. A station that the engine
-// does not know, or that never connected, gets no command.
-func TestStationVersion(t *testing.T) {
-	t.Parallel()
-
-	for name, test := range map[string]struct {
-		err     error
-		version string
-		want    int
-	}{
-		"unknown station": {
-			err:     status.Error(codes.NotFound, "none"),
-			version: "", want: http.StatusNotFound,
-		},
-		"engine away": {
-			err:     status.Error(codes.Unavailable, "away"),
-			version: "", want: http.StatusServiceUnavailable,
-		},
-		"never connected": {
-			err: nil, version: "", want: http.StatusServiceUnavailable,
-		},
-		"other version": {
-			err: nil, version: "ocpp9", want: http.StatusNotFound,
-		},
-	} {
-		engine := newEngine(test.version, emptyJSON)
-		engine.stationErr = test.err
-
-		code, body := post(t, engine, http.MethodPost, pathReset, softReset)
-		if code != test.want || engine.request != nil {
-			t.Errorf("%s: answer = %d %q; want %d and no command",
-				name, code, body, test.want)
 		}
 	}
 }

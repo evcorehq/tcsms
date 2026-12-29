@@ -9,16 +9,16 @@ Signing Requests that they send, and has a Certificate Authority of its own sign
 them (OCPP 1.6 Security Whitepaper, and OCPP 2.0.1 and 2.1 Part 2, use cases A02
 and A03).
 
-The versions have the same rules. A [Renewer] serves the stations of one
-version, and its [Sender] sends the CertificateSigned of that version. The text
+The versions have the same rules, so a [Renewer] serves the stations of every
+version. The engine writes CertificateSigned in the one of the station. The text
 below uses the words of OCPP 1.6.
 
 A renewal has four steps:
 
-1. An operator sends ExtendedTriggerMessage with SignChargePointCertificate to
-   the Charge Point (package commandapi), or the Charge Point finds that its
-   certificate ends soon. In OCPP 2.0.1 and 2.1 the operator sends
-   TriggerMessage with SignChargingStationCertificate.
+1. An operator sends TriggerMessage with SignChargingStationCertificate (package
+   commandapi), or the Charge Point finds that its certificate ends soon. A
+   Charge Point of OCPP 1.6 gets that command as ExtendedTriggerMessage with
+   SignChargePointCertificate.
 2. The Charge Point sends SignCertificate, and the engine asks this CSMS.
    [Renewer.SignCertificate] checks the request and accepts it.
 3. [Renewer.Run] signs the request with the [Authority], and sends the
@@ -39,19 +39,14 @@ The package reference also explains:
 | --- | --- |
 | [`Authority`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Authority) |  |
 | [`LoadAuthority`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#LoadAuthority) | LoadAuthority reads the certificate and the private key of the Authority from two PEM files. |
-| [`Commands16`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Commands16) | Commands16 sends a signed certificate to a Charge Point. |
-| [`Commands201`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Commands201) | Commands201 sends a signed certificate to a Charging Station. |
-| [`Commands21`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Commands21) | Commands21 sends a signed certificate to a Charging Station. |
-| [`Renewer`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Renewer) | Renewer renews the certificates of the stations of one OCPP version. |
-| [`New`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#New) | New returns a Renewer that has authority sign the requests, and sends the certificates with send: OCPP16, OCPP201 or OCPP21. |
+| [`Commands`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Commands) | Commands sends a signed certificate to a station of any OCPP version. |
+| [`Renewer`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Renewer) | Renewer renews one kind of certificate of the stations. |
+| [`New`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#New) | New returns a Renewer that has authority sign the requests, and sends the certificates with send: Station. |
 | [`NewV2G`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#NewV2G) | NewV2G returns a Renewer for the V2G certificates of the stations, which they show to an EV (ISO 15118). |
 | [`Sender`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Sender) | Sender sends a certificate chain to a station with CertificateSigned, and says whether the station accepted it. |
-| [`OCPP16`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#OCPP16) | OCPP16 returns the Sender for the Charge Points of OCPP 1.6. |
-| [`OCPP201`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#OCPP201) | OCPP201 returns the Sender for the Charging Stations of OCPP 2.0.1. |
-| [`OCPP21`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#OCPP21) | OCPP21 returns the Sender for the Charging Stations of OCPP 2.1. |
-| [`V2G201`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#V2G201) | V2G201 is OCPP201 for the V2G certificates of the Charging Stations. |
-| [`V2G20For21`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#V2G20For21) | V2G20For21 is V2G21 for the V2G certificates of ISO 15118-20. |
-| [`V2G21`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#V2G21) | V2G21 is OCPP21 for the V2G certificates of the Charging Stations. |
+| [`Station`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Station) | Station returns the Sender for the certificates of the stations themselves. |
+| [`V2G`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#V2G) | V2G returns the Sender for the V2G certificates of the Charging Stations of OCPP 2.0.1 and 2.1. |
+| [`V2G20`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#V2G20) | V2G20 is V2G for the V2G certificates of ISO 15118-20, which only OCPP 2.1 has. |
 | [`Stations`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Stations) | Stations gives what the engine knows about a station. |
 | [`Validity`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Validity) | Validity is how long a certificate of an Authority is valid, unless the certificate of the Authority ends before. |
 | [`ErrNotAuthority`](https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#ErrNotAuthority) | ErrNotAuthority is returned by LoadAuthority when the certificate is not the one of a Certificate Authority. |
@@ -67,4 +62,3 @@ then run `make readmes`._
 [Renewer.Run]: https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Renewer.Run
 [Renewer.SignCertificate]: https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Renewer.SignCertificate
 [Renewer]: https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Renewer
-[Sender]: https://pkg.go.dev/github.com/evcorehq/tcsms/renewal#Sender

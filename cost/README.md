@@ -39,7 +39,8 @@ import (
     "context"
     "fmt"
 
-    "github.com/evcorehq/ocppapi/ocpp201/data"
+    "github.com/evcorehq/ocppapi/data"
+    data201 "github.com/evcorehq/ocppapi/ocpp201/data"
     "github.com/evcorehq/ocppapi/ocpp201/messages"
     "github.com/evcorehq/ocppapi/ocpp201/types"
     "github.com/evcorehq/tcsms/cost"
@@ -53,10 +54,12 @@ type meterAtStart struct{ value string }
 func (m meterAtStart) GetTransaction(
     context.Context, *data.GetTransactionRequest, ...grpc.CallOption,
 ) (*data.GetTransactionResponse, error) {
-    started := new(data.Transaction)
+    started := new(data201.Transaction)
     started.Started = eventWithMeter(m.value)
 
-    return &data.GetTransactionResponse{Transaction: started}, nil
+    return &data.GetTransactionResponse{Transaction: &data.Transaction{
+        Transaction: &data.Transaction_Ocpp201{Ocpp201: started},
+    }}, nil
 }
 
 // eventWithMeter returns an event of transaction T1 with the energy register,
@@ -110,8 +113,7 @@ Output:
 | [`NewCalculator21`](https://pkg.go.dev/github.com/evcorehq/tcsms/cost#NewCalculator21) | NewCalculator21 returns a Calculator21 that uses tariff. |
 | [`Tariff`](https://pkg.go.dev/github.com/evcorehq/tcsms/cost#Tariff) | Tariff is a price for each kWh. |
 | [`NewTariff`](https://pkg.go.dev/github.com/evcorehq/tcsms/cost#NewTariff) | NewTariff returns the Tariff with the given price for each kWh: a decimal such as "0.25", with taxes, in the currency of the station, and "0" for free. |
-| [`Transactions201`](https://pkg.go.dev/github.com/evcorehq/tcsms/cost#Transactions201) | Transactions201 gives the events of a transaction of OCPP 2.0.1 that the engine has. |
-| [`Transactions21`](https://pkg.go.dev/github.com/evcorehq/tcsms/cost#Transactions21) | Transactions21 gives the events of a transaction of OCPP 2.1 that the engine has. |
+| [`Transactions`](https://pkg.go.dev/github.com/evcorehq/tcsms/cost#Transactions) | Transactions gives the events of a transaction that the engine has. |
 | [`ErrInvalidPrice`](https://pkg.go.dev/github.com/evcorehq/tcsms/cost#ErrInvalidPrice) | ErrInvalidPrice is returned by NewTariff for a text that is no price. |
 
 The full reference is on [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/tcsms/cost).

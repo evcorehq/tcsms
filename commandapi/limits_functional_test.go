@@ -12,9 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/evcorehq/ocppapi/admin"
-	"github.com/evcorehq/ocppapi/ocpp201/command"
-	"github.com/evcorehq/ocppapi/ocpp201/types"
+	"github.com/evcorehq/ocppapi/command"
+	"github.com/evcorehq/ocppapi/ocpp21/types"
 	"github.com/evcorehq/tcsms/commandapi"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
@@ -38,13 +37,6 @@ func (s *limitedStation) Invoke(
 	args, reply any,
 	_ ...grpc.CallOption,
 ) error {
-	if station, ok := reply.(*admin.GetStationResponse); ok {
-		station.Station = new(admin.Station)
-		station.Station.Subprotocol = ocpp201
-
-		return nil
-	}
-
 	if path.Base(method) == "GetVariables" {
 		return copyTo(reply, s.limit())
 	}
@@ -101,6 +93,11 @@ func cleared(ids []int32) *command.ClearVariableMonitoringResponse {
 		)
 	}
 
+	answer.Exchange = new(command.Exchange)
+	answer.Exchange.Action = clearing
+	answer.Exchange.Request = emptyJSON
+	answer.Exchange.Response = emptyJSON
+
 	return answer
 }
 
@@ -124,9 +121,12 @@ func copyTo(target, source any) error {
 // firstRequest is the number of requests before the one that fails.
 const firstRequest = 1
 
+// clearing is the operation with the limit.
+const clearing = "ClearVariableMonitoring"
+
 const readLimit = `{"getVariableData":[{"component":{"name":` +
 	`"MonitoringCtrlr"},"variable":{"name":"ItemsPerMessage",` +
-	`"instance":"ClearVariableMonitoring"}}]}`
+	`"instance":"` + clearing + `"}}]}`
 
 // clearFive asks for the limit, then to clear five monitors, and returns the
 // second answer.
@@ -143,7 +143,7 @@ func clearFive(t *testing.T, station *limitedStation) (int, string) {
 	}
 
 	return serve(t, handler, http.MethodPost,
-		stationPath+"ClearVariableMonitoring", `{"id":[1,2,3,4,5]}`)
+		stationPath+clearing, `{"id":[1,2,3,4,5]}`)
 }
 
 // The CSMS sends no more ids in one request than the station reported
@@ -151,10 +151,7 @@ func clearFive(t *testing.T, station *limitedStation) (int, string) {
 func TestItemsPerMessage(t *testing.T) {
 	t.Parallel()
 
-	const (
-		clearing = "ClearVariableMonitoring"
-		two      = "2"
-	)
+	const two = "2"
 
 	all := [][]int32{{1, 2, 3, 4, 5}} //nolint:revive // ids
 
@@ -186,6 +183,12 @@ func TestItemsPerMessage(t *testing.T) {
 		}
 
 		checkCleared(t, body)
+
+		// The exchange is one CALL, so several have none.
+		hasExchange := strings.Contains(body, `"exchange"`)
+		if hasExchange != (len(test.want) == firstRequest) {
+			t.Errorf("%d requests: answer %s", len(test.want), body)
+		}
 	}
 }
 

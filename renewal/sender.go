@@ -3,9 +3,8 @@ package renewal
 import (
 	"context"
 
-	command16 "github.com/evcorehq/ocppapi/ocpp16/command"
-	command201 "github.com/evcorehq/ocppapi/ocpp201/command"
-	"github.com/evcorehq/ocppapi/ocpp201/types"
+	"github.com/evcorehq/ocppapi/command"
+	"github.com/evcorehq/ocppapi/ocpp21/types"
 	"google.golang.org/grpc"
 )
 
@@ -19,93 +18,70 @@ type Sender func(
 	requestID *int32,
 ) (accepted bool, err error)
 
-// Commands16 sends a signed certificate to a Charge Point. The client of the
-// Command API of OCPP 1.6 is one.
-type Commands16 interface {
+// Commands sends a signed certificate to a station of any OCPP version. The
+// client of the Command API is one.
+type Commands interface {
 	CertificateSigned(
 		ctx context.Context,
-		request *command16.CertificateSignedRequest,
+		request *command.CertificateSignedRequest,
 		options ...grpc.CallOption,
-	) (*command16.CertificateSignedResponse, error)
+	) (*command.CertificateSignedResponse, error)
 }
 
-// Commands201 sends a signed certificate to a Charging Station. The client of
-// the Command API of OCPP 2.0.1 is one.
-type Commands201 interface {
-	CertificateSigned(
-		ctx context.Context,
-		request *command201.CertificateSignedRequest,
-		options ...grpc.CallOption,
-	) (*command201.CertificateSignedResponse, error)
-}
-
-// The status Accepted of CertificateSigned in each version.
+// The status Accepted and the certificateType of the certificates that a
+// [Renewer] gets signed.
 //
 //nolint:revive // the generated names are long
 const (
-	accepted16 = command16.
-			CertificateSignedStatusEnumType_CERTIFICATE_SIGNED_STATUS_ENUM_TYPE_ACCEPTED
-	accepted201 = types.
-			CertificateSignedStatusEnumType_CERTIFICATE_SIGNED_STATUS_ENUM_TYPE_ACCEPTED
-)
-
-// The certificateTypes of OCPP 2.0.1.
-//
-//nolint:revive // the generated names are long
-const (
-	stationCertificate201 = types.
+	certificateAccepted = types.
+				CertificateSignedStatusEnumType_CERTIFICATE_SIGNED_STATUS_ENUM_TYPE_ACCEPTED
+	stationCertificate = types.
 				CertificateSigningUseEnumType_CERTIFICATE_SIGNING_USE_ENUM_TYPE_CHARGING_STATION_CERTIFICATE
-	v2gCertificate201 = types.
-				CertificateSigningUseEnumType_CERTIFICATE_SIGNING_USE_ENUM_TYPE_V2_G_CERTIFICATE
+	v2gCertificate = types.
+			CertificateSigningUseEnumType_CERTIFICATE_SIGNING_USE_ENUM_TYPE_V2_G_CERTIFICATE
+	v2g20Certificate = types.
+				CertificateSigningUseEnumType_CERTIFICATE_SIGNING_USE_ENUM_TYPE_V2_G20_CERTIFICATE
 )
 
-// OCPP16 returns the Sender for the Charge Points of OCPP 1.6.
-func OCPP16(commands Commands16) Sender {
-	return func(
-		ctx context.Context, stationID, chain string, _ *int32,
-	) (bool, error) {
-		answer, err := commands.CertificateSigned(
-			ctx, &command16.CertificateSignedRequest{
-				StationId:        stationID,
-				CertificateChain: chain,
-			},
-		)
-
-		//nolint:wrapcheck // the Renewer wraps it
-		return answer.GetStatus() == accepted16, err
-	}
+// Station returns the Sender for the certificates of the stations themselves.
+// It sets the certificateType to ChargingStationCertificate (A02.FR.14), and
+// sends the requestId of the request (A02.FR.25). OCPP 1.6 has only this
+// certificate, so its message has no certificateType.
+func Station(commands Commands) Sender {
+	return senderOf(commands, stationCertificate)
 }
 
-// OCPP201 returns the Sender for the Charging Stations of OCPP 2.0.1. It sets
-// the certificateType to ChargingStationCertificate (A02.FR.14).
-func OCPP201(commands Commands201) Sender {
-	return sender201(commands, stationCertificate201)
+// V2G returns the Sender for the V2G certificates of the Charging Stations of
+// OCPP 2.0.1 and 2.1. It sets the certificateType to V2GCertificate.
+func V2G(commands Commands) Sender {
+	return senderOf(commands, v2gCertificate)
 }
 
-// V2G201 is [OCPP201] for the V2G certificates of the Charging Stations. It
-// sets the certificateType to V2GCertificate.
-func V2G201(commands Commands201) Sender {
-	return sender201(commands, v2gCertificate201)
+// V2G20 is [V2G] for the V2G certificates of ISO 15118-20, which only OCPP 2.1
+// has. It sets the certificateType to V2G20Certificate.
+func V2G20(commands Commands) Sender {
+	return senderOf(commands, v2g20Certificate)
 }
 
-// sender201 returns the Sender for one certificateType.
-func sender201(
-	commands Commands201,
+// senderOf returns the Sender for one certificateType.
+func senderOf(
+	commands Commands,
 	use types.CertificateSigningUseEnumType,
 ) Sender {
 	return func(
-		ctx context.Context, stationID, chain string, _ *int32,
+		ctx context.Context, stationID, chain string, requestID *int32,
 	) (bool, error) {
 		answer, err := commands.CertificateSigned(
-			ctx, &command201.CertificateSignedRequest{
+			ctx, &command.CertificateSignedRequest{
 				StationId:        stationID,
 				CertificateChain: chain,
 				CertificateType:  use,
+				RequestId:        requestID,
 				CustomData:       nil,
 			},
 		)
 
 		//nolint:wrapcheck // the Renewer wraps it
-		return answer.GetStatus() == accepted201, err
+		return answer.GetStatus() == certificateAccepted, err
 	}
 }

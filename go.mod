@@ -9,7 +9,7 @@ require (
 	charm.land/huh/v2 v2.0.3
 	charm.land/lipgloss/v2 v2.1.1
 	github.com/charmbracelet/harmonica v0.2.0
-	github.com/evcorehq/ocppapi v0.4.0
+	github.com/evcorehq/ocppapi v0.5.1-0.20261229051907-075a817de115
 	github.com/evcorehq/testkit v0.1.0
 	github.com/golang-migrate/migrate/v4 v4.20.1
 	github.com/jackc/pgx/v5 v5.14.0

@@ -6,7 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
+	events16 "github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
 )
 
@@ -26,32 +27,32 @@ func (s summary) text() string {
 
 // summarize returns an event in one line, with the words of the spec.
 func (t *theme) summarize(event *events.Event) summary {
-	switch body := event.GetBody().(type) {
-	case *events.Event_Connected:
+	switch body := event.GetOcpp16().GetBody().(type) {
+	case *events16.Event_Connected:
 		return summary{
 			name:  "Connected",
 			parts: []string{clean(body.Connected.GetSubprotocol())},
 			reply: nil,
 			ink:   t.available,
 		}
-	case *events.Event_Disconnected:
+	case *events16.Event_Disconnected:
 		return summary{
 			name:  "Disconnected",
 			parts: disconnectedParts(body.Disconnected),
 			reply: nil,
 			ink:   t.off,
 		}
-	case *events.Event_BootNotification:
+	case *events16.Event_BootNotification:
 		return t.summarizeBoot(body.BootNotification)
-	case *events.Event_StatusNotification:
+	case *events16.Event_StatusNotification:
 		return t.summarizeStatus(body.StatusNotification)
-	case *events.Event_StartTransaction:
+	case *events16.Event_StartTransaction:
 		return t.summarizeStart(body.StartTransaction)
-	case *events.Event_MeterValues:
+	case *events16.Event_MeterValues:
 		return t.summarizeMeter(body.MeterValues)
-	case *events.Event_StopTransaction:
+	case *events16.Event_StopTransaction:
 		return t.summarizeStop(body.StopTransaction)
-	case *events.Event_DataTransfer:
+	case *events16.Event_DataTransfer:
 		return summary{
 			name: dataTransfer,
 			parts: present(
@@ -69,8 +70,8 @@ func (t *theme) summarize(event *events.Event) summary {
 // summarizeProgress returns an event about a refused CALL, an upload of
 // diagnostics or an update of the firmware.
 func (t *theme) summarizeProgress(event *events.Event) summary {
-	switch body := event.GetBody().(type) {
-	case *events.Event_CallRefused:
+	switch body := event.GetOcpp16().GetBody().(type) {
+	case *events16.Event_CallRefused:
 		return summary{
 			name:  callRefused,
 			parts: present(clean(body.CallRefused.GetAction())),
@@ -80,7 +81,7 @@ func (t *theme) summarizeProgress(event *events.Event) summary {
 			),
 			ink: t.faulted,
 		}
-	case *events.Event_DiagnosticsStatusNotification:
+	case *events16.Event_DiagnosticsStatusNotification:
 		status := body.DiagnosticsStatusNotification.GetStatus()
 
 		return summary{
@@ -88,12 +89,13 @@ func (t *theme) summarizeProgress(event *events.Event) summary {
 			parts: present(specName(status)),
 			reply: nil,
 			ink: t.progress(
-				status == events.DiagnosticsStatus_DIAGNOSTICS_STATUS_UPLOADED,
-				status == events.
+				status == events16.
+					DiagnosticsStatus_DIAGNOSTICS_STATUS_UPLOADED,
+				status == events16.
 					DiagnosticsStatus_DIAGNOSTICS_STATUS_UPLOAD_FAILED,
 			),
 		}
-	case *events.Event_FirmwareStatusNotification:
+	case *events16.Event_FirmwareStatusNotification:
 		status := body.FirmwareStatusNotification.GetStatus()
 
 		return summary{
@@ -101,10 +103,10 @@ func (t *theme) summarizeProgress(event *events.Event) summary {
 			parts: present(specName(status)),
 			reply: nil,
 			ink: t.progress(
-				status == events.FirmwareStatus_FIRMWARE_STATUS_INSTALLED,
-				status == events.
+				status == events16.FirmwareStatus_FIRMWARE_STATUS_INSTALLED,
+				status == events16.
 					FirmwareStatus_FIRMWARE_STATUS_DOWNLOAD_FAILED ||
-					status == events.
+					status == events16.
 						FirmwareStatus_FIRMWARE_STATUS_INSTALLATION_FAILED,
 			),
 		}
@@ -116,23 +118,23 @@ func (t *theme) summarizeProgress(event *events.Event) summary {
 // The values of the status fields of the Security Whitepaper that end an
 // upload or an update.
 const (
-	uploadLogUploaded = events.
+	uploadLogUploaded = events16.
 				UploadLogStatusEnumType_UPLOAD_LOG_STATUS_ENUM_TYPE_UPLOADED
-	uploadLogUploading = events.
+	uploadLogUploading = events16.
 				UploadLogStatusEnumType_UPLOAD_LOG_STATUS_ENUM_TYPE_UPLOADING
-	uploadLogIdle = events.
+	uploadLogIdle = events16.
 			UploadLogStatusEnumType_UPLOAD_LOG_STATUS_ENUM_TYPE_IDLE
-	signedFirmwareInstalled = events.
+	signedFirmwareInstalled = events16.
 				FirmwareStatusEnumType_FIRMWARE_STATUS_ENUM_TYPE_INSTALLED
 	//nolint:revive // the generated name is longer than a line
-	signedFirmwareInvalid = events.
+	signedFirmwareInvalid = events16.
 				FirmwareStatusEnumType_FIRMWARE_STATUS_ENUM_TYPE_INVALID_SIGNATURE
 )
 
 // summarizeSecurity returns an event of the Security Whitepaper.
 func (t *theme) summarizeSecurity(event *events.Event) summary {
-	switch body := event.GetBody().(type) {
-	case *events.Event_SecurityEventNotification:
+	switch body := event.GetOcpp16().GetBody().(type) {
+	case *events16.Event_SecurityEventNotification:
 		security := body.SecurityEventNotification
 
 		return summary{
@@ -142,7 +144,7 @@ func (t *theme) summarizeSecurity(event *events.Event) summary {
 			),
 			reply: nil, ink: t.waiting,
 		}
-	case *events.Event_LogStatusNotification:
+	case *events16.Event_LogStatusNotification:
 		status := body.LogStatusNotification.GetStatus()
 
 		return summary{
@@ -152,7 +154,7 @@ func (t *theme) summarizeSecurity(event *events.Event) summary {
 				status != uploadLogUploading && status != uploadLogIdle,
 			),
 		}
-	case *events.Event_SignedFirmwareStatusNotification:
+	case *events16.Event_SignedFirmwareStatusNotification:
 		status := body.SignedFirmwareStatusNotification.GetStatus()
 		name := specName(status)
 
@@ -185,14 +187,14 @@ func present(texts ...string) []string {
 }
 
 // disconnectedParts returns the close code and the reason.
-func disconnectedParts(closed *events.Disconnected) []string {
+func disconnectedParts(closed *events16.Disconnected) []string {
 	return present(
 		"close code "+strconv.FormatUint(uint64(closed.GetCode()), 10),
 		clean(closed.GetReason()),
 	)
 }
 
-func (t *theme) summarizeBoot(boot *events.BootNotification) summary {
+func (t *theme) summarizeBoot(boot *events16.BootNotification) summary {
 	ink := t.available
 	if boot.GetStatus() !=
 		types.RegistrationStatus_REGISTRATION_STATUS_ACCEPTED {
@@ -210,7 +212,7 @@ func (t *theme) summarizeBoot(boot *events.BootNotification) summary {
 	}
 }
 
-func (t *theme) summarizeStatus(status *events.StatusNotification) summary {
+func (t *theme) summarizeStatus(status *events16.StatusNotification) summary {
 	_, ink := t.status(status.GetStatus())
 
 	errorCode := ""
@@ -232,7 +234,7 @@ func (t *theme) summarizeStatus(status *events.StatusNotification) summary {
 	}
 }
 
-func (t *theme) summarizeStart(start *events.StartTransaction) summary {
+func (t *theme) summarizeStart(start *events16.StartTransaction) summary {
 	authorization := start.GetIdTagInfo().GetStatus()
 
 	return summary{
@@ -249,7 +251,7 @@ func (t *theme) summarizeStart(start *events.StartTransaction) summary {
 	}
 }
 
-func (t *theme) summarizeStop(stop *events.StopTransaction) summary {
+func (t *theme) summarizeStop(stop *events16.StopTransaction) summary {
 	return summary{
 		name: stopTransaction,
 		parts: present(
@@ -262,7 +264,7 @@ func (t *theme) summarizeStop(stop *events.StopTransaction) summary {
 	}
 }
 
-func (t *theme) summarizeMeter(meter *events.MeterValues) summary {
+func (t *theme) summarizeMeter(meter *events16.MeterValues) summary {
 	return summary{
 		name: meterValues,
 		parts: append(

@@ -11,9 +11,7 @@ import (
 	"testing"
 	"time"
 
-	command201 "github.com/evcorehq/ocppapi/ocpp201/command"
-	types201 "github.com/evcorehq/ocppapi/ocpp201/types"
-	"github.com/evcorehq/ocppapi/ocpp21/command"
+	"github.com/evcorehq/ocppapi/command"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
 	"github.com/evcorehq/tcsms/charging"
@@ -50,8 +48,10 @@ const (
 	variableAccepted = types.GetVariableStatusEnumType_GET_VARIABLE_STATUS_ENUM_TYPE_ACCEPTED
 	variableUnknown  = types.GetVariableStatusEnumType_GET_VARIABLE_STATUS_ENUM_TYPE_UNKNOWN_VARIABLE
 
-	accepted = types.ChargingProfileStatusEnumType_CHARGING_PROFILE_STATUS_ENUM_TYPE_ACCEPTED
-	rejected = types.ChargingProfileStatusEnumType_CHARGING_PROFILE_STATUS_ENUM_TYPE_REJECTED
+	accepted = command.ChargingProfileStatusEnumType_CHARGING_PROFILE_STATUS_ENUM_TYPE_ACCEPTED
+	rejected = command.ChargingProfileStatusEnumType_CHARGING_PROFILE_STATUS_ENUM_TYPE_REJECTED
+
+	cleared = types.ClearChargingProfileStatusEnumType_CLEAR_CHARGING_PROFILE_STATUS_ENUM_TYPE_ACCEPTED
 
 	txProfile = types.ChargingProfilePurposeEnumType_CHARGING_PROFILE_PURPOSE_ENUM_TYPE_TX_PROFILE
 	dynamic   = types.ChargingProfileKindEnumType_CHARGING_PROFILE_KIND_ENUM_TYPE_DYNAMIC
@@ -726,7 +726,7 @@ func TestLearn_Dynamic(t *testing.T) {
 	}
 
 	server.answer = &command.ClearChargingProfileResponse{
-		Status: types.ClearChargingProfileStatusEnumType_CLEAR_CHARGING_PROFILE_STATUS_ENUM_TYPE_ACCEPTED,
+		Status: cleared,
 	}
 	_, _ = commands.ClearChargingProfile(
 		t.Context(), &command.ClearChargingProfileRequest{
@@ -835,58 +835,17 @@ func TestSessions_Concurrent(t *testing.T) {
 	}
 }
 
-// engine201 is the engine of a station of OCPP 2.0.1. It keeps the charging
-// profiles, and answers each command with Accepted or Rejected.
-type engine201 struct {
-	engine
-
-	profiles chan *command201.SetChargingProfileRequest
-	refuses  bool
-}
-
-func newEngine201() *engine201 {
-	return &engine201{
-		engine:   *newEngine(),
-		profiles: make(chan *command201.SetChargingProfileRequest, 8),
-		refuses:  false,
-	}
-}
-
-func (e *engine201) Invoke(
-	_ context.Context, _ string, request, response any, _ ...grpc.CallOption,
-) error {
-	switch answer := response.(type) {
-	case *command201.SetChargingProfileResponse:
-		profile, isProfile := request.(*command201.SetChargingProfileRequest)
-		if isProfile {
-			e.profiles <- profile
-		}
-
-		answer.Status = types201.ChargingProfileStatusEnumType_CHARGING_PROFILE_STATUS_ENUM_TYPE_ACCEPTED
-		if e.refuses {
-			answer.Status = types201.ChargingProfileStatusEnumType_CHARGING_PROFILE_STATUS_ENUM_TYPE_REJECTED
-		}
-	case *command201.ClearChargingProfileResponse:
-		answer.Status = types201.ClearChargingProfileStatusEnumType_CLEAR_CHARGING_PROFILE_STATUS_ENUM_TYPE_ACCEPTED
-	default:
-		return errEngine
-	}
-
-	return nil
-}
-
 // A station of OCPP 2.0.1 gets the charging profile for the needs of an EV
-// (K15.FR.07), and gets it again after a schedule above it (K15.FR.13), in the
-// messages of its version.
+// (K15.FR.07), and gets it again after a schedule above it (K15.FR.13).
 func TestEvent201(t *testing.T) {
 	t.Parallel()
 
-	server := newEngine201()
+	server := newEngine()
 	sessions := charging.New(server)
 	reports := run(t, sessions)
 
 	wantNeeds(t, sessions, evNeeds201(), needsRejected)
-	sessions.Event201(stationID, event(started, nil))
+	_, _ = sessions.Event(stationID, event(started, nil), nil)
 	wantNeeds(t, sessions, evNeeds201(), needsAccepted)
 
 	sent := receive(t, server.profiles)
@@ -915,7 +874,7 @@ func TestEvent201(t *testing.T) {
 			again)
 	}
 
-	sessions.Event201(stationID, event(ended, nil))
+	_, _ = sessions.Event(stationID, event(ended, nil), nil)
 	wantNeeds(t, sessions, evNeeds201(), needsRejected)
 }
 
@@ -939,29 +898,29 @@ func evNeeds201() *messages.NotifyEVChargingNeedsRequest {
 func TestLearn_Profile201(t *testing.T) {
 	t.Parallel()
 
-	server := newEngine201()
+	server := newEngine()
 	sessions := charging.New(server)
-	commands := command201.NewCommandServiceClient(sessions)
-	transaction, number := transactionID, int32(profileID)
+	commands := command.NewCommandServiceClient(sessions)
+	transaction, number, limit := transactionID, int32(profileID), low
 
-	schedule := new(types201.ChargingScheduleType)
-	schedule.ChargingRateUnit = types201.ChargingRateUnitEnumType_CHARGING_RATE_UNIT_ENUM_TYPE_W
+	schedule := new(types.ChargingScheduleType)
+	schedule.ChargingRateUnit = types.ChargingRateUnitEnumType_CHARGING_RATE_UNIT_ENUM_TYPE_W
 	schedule.ChargingSchedulePeriod = append(
 		schedule.ChargingSchedulePeriod,
-		&types201.ChargingSchedulePeriodType{Limit: low},
+		&types.ChargingSchedulePeriodType{Limit: &limit},
 	)
 
-	sessions.Event201(stationID, event(started, nil))
+	_, _ = sessions.Event(stationID, event(started, nil), nil)
 
 	_, err := commands.SetChargingProfile(
-		t.Context(), &command201.SetChargingProfileRequest{
+		t.Context(), &command.SetChargingProfileRequest{
 			StationId: stationID, EvseId: evseID,
-			ChargingProfile: &types201.ChargingProfileType{
+			ChargingProfile: &types.ChargingProfileType{
 				Id:                     profileID,
-				ChargingProfilePurpose: types201.ChargingProfilePurposeEnumType_CHARGING_PROFILE_PURPOSE_ENUM_TYPE_TX_PROFILE,
-				ChargingProfileKind:    types201.ChargingProfileKindEnumType_CHARGING_PROFILE_KIND_ENUM_TYPE_ABSOLUTE,
+				ChargingProfilePurpose: types.ChargingProfilePurposeEnumType_CHARGING_PROFILE_PURPOSE_ENUM_TYPE_TX_PROFILE,
+				ChargingProfileKind:    types.ChargingProfileKindEnumType_CHARGING_PROFILE_KIND_ENUM_TYPE_ABSOLUTE,
 				TransactionId:          &transaction,
-				ChargingSchedule: []*types201.ChargingScheduleType{
+				ChargingSchedule: []*types.ChargingScheduleType{
 					schedule,
 				},
 			},
@@ -975,8 +934,10 @@ func TestLearn_Profile201(t *testing.T) {
 		t.Error("a schedule above the profile of the operator is good")
 	}
 
+	server.answer = &command.ClearChargingProfileResponse{Status: cleared}
+
 	_, err = commands.ClearChargingProfile(
-		t.Context(), &command201.ClearChargingProfileRequest{
+		t.Context(), &command.ClearChargingProfileRequest{
 			StationId: stationID, ChargingProfileId: &number,
 		},
 	)
@@ -993,12 +954,12 @@ func TestLearn_Profile201(t *testing.T) {
 func TestRun_Refused201(t *testing.T) {
 	t.Parallel()
 
-	server := newEngine201()
-	server.refuses = true
+	server := newEngine()
+	server.answer = &command.SetChargingProfileResponse{Status: rejected}
 	sessions := charging.New(server)
 	reports := run(t, sessions)
 
-	sessions.Event201(stationID, event(started, nil))
+	_, _ = sessions.Event(stationID, event(started, nil), nil)
 	wantNeeds(t, sessions, evNeeds201(), needsAccepted)
 
 	if receive(t, reports) == nil {
