@@ -13,6 +13,7 @@ import (
 	messages21 "github.com/evcorehq/ocppapi/ocpp21/messages"
 	types21 "github.com/evcorehq/ocppapi/ocpp21/types"
 	"github.com/evcorehq/tcsms/boot"
+	"github.com/evcorehq/tcsms/charging"
 	"github.com/evcorehq/tcsms/contract"
 	"github.com/evcorehq/tcsms/decider"
 	"github.com/evcorehq/tcsms/decider/ocpp201"
@@ -48,10 +49,12 @@ type services struct {
 	isGood bool
 }
 
-func (s *services) Event201(
-	_ string, event *messages21.TransactionEventRequest,
-) {
+func (s *services) Event(
+	_ string, event *messages21.TransactionEventRequest, _ *charging.Driver,
+) (*types21.TransactionLimitType, bool) {
 	s.events = append(s.events, event)
+
+	return nil, false
 }
 
 func (s *services) Needs(

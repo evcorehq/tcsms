@@ -13,11 +13,13 @@ import (
 
 // The operations that more than one test uses.
 const (
-	remoteStart      = "RemoteStartTransaction"
+	requestStart     = "RequestStartTransaction"
 	getConfiguration = "GetConfiguration"
 	reserveNow       = "ReserveNow"
 	sendLocalList    = "SendLocalList"
 	clearProfile     = "ClearChargingProfile"
+	resetStation     = "Reset"
+	getCertificates  = "GetInstalledCertificateIds"
 	integer          = "integer"
 )
 
@@ -38,8 +40,12 @@ func operationOf(t *testing.T, name string) protoreflect.MethodDescriptor {
 	return nil
 }
 
-// profile stands for a ChargingProfile.
-const profile = `{"stackLevel":0}`
+// Objects of the payloads.
+const (
+	profile = `{"stackLevel":0}`
+	card    = `{"idToken":"CARD-1","type":"ISO14443"}`
+	expiry  = "2027-01-31T08:00:00Z"
+)
 
 // payloadCase is what the user enters for an operation, and the payload.
 type payloadCase struct {
@@ -52,45 +58,57 @@ type payloadCase struct {
 func payloadCases() []payloadCase {
 	return []payloadCase{
 		{"ClearCache", nil, `{}`},
-		{"Reset", []string{"Soft"}, `{"type":"Soft"}`},
+		{resetStation, []string{"Soft"}, `{"type":"Soft"}`},
 		{
-			remoteStart,
-			[]string{"", "CARD-1", ""},
-			`{"idTag":"CARD-1"}`,
+			requestStart,
+			[]string{"", "", card, "3", ""},
+			`{"idToken":` + card + `,"remoteStartId":3}`,
 		},
 		{
-			remoteStart,
-			[]string{"1", `a"<b`, profile},
-			`{"connectorId":1,"idTag":"a\"<b","chargingProfile":` +
-				profile + `}`,
+			requestStart,
+			[]string{"1", "", card, "3", profile},
+			`{"evseId":1,"idToken":` + card +
+				`,"remoteStartId":3,"chargingProfile":` + profile + `}`,
+		},
+		{
+			"RequestStopTransaction",
+			[]string{`a"<b`},
+			`{"transactionId":"a\"<b"}`,
 		},
 		{getConfiguration, []string{""}, `{}`},
 		{getConfiguration, []string{"A, B"}, `{"key":["A","B"]}`},
 		{
+			getCertificates,
+			[]string{"CSMSRootCertificate"},
+			`{"certificateType":["CSMSRootCertificate"]}`,
+		},
+		{
 			reserveNow,
-			[]string{"1", "2027-01-31T08:00:00Z", "CARD-2"},
-			`{"connectorId":1,"expiryDate":"2027-01-31T08:00:00Z",` +
-				`"idTag":"CARD-2","reservationId":null}`,
+			[]string{"", expiry, "", card},
+			`{"id":null,"expiryDateTime":"` + expiry +
+				`","idToken":` + card + `}`,
 		},
 		{
 			sendLocalList,
-			[]string{"7", `[{"idTag":"CARD-2"}]`, "Full"},
-			`{"listVersion":7,` +
-				`"localAuthorizationList":[{"idTag":"CARD-2"}],` +
-				`"updateType":"Full"}`,
+			[]string{`[{"idToken":` + card + `}]`, "7", "Full"},
+			`{"localAuthorizationList":[{"idToken":` + card + `}],` +
+				`"versionNumber":7,"updateType":"Full"}`,
 		},
 		{clearProfile, nil, `{}`},
 		{
 			clearProfile,
-			[]string{"", "0", "TxProfile", ""},
-			`{"connectorId":0,"chargingProfilePurpose":"TxProfile"}`,
+			[]string{"", `{"evseId":0}`},
+			`{"chargingProfileCriteria":{"evseId":0}}`,
 		},
 		{
 			"SetChargingProfile",
 			[]string{"1", profile},
-			`{"connectorId":1,"csChargingProfiles":` + profile + `}`,
+			`{"evseId":1,"chargingProfile":` + profile + `}`,
 		},
-		{"UnlockConnector", nil, `{"connectorId":null}`},
+		{
+			"UnlockConnector", nil,
+			`{"evseId":null,"connectorId":null}`,
+		},
 		{
 			"ChangeConfiguration",
 			[]string{"Key", ""},
@@ -121,42 +139,47 @@ func TestPayload(t *testing.T) {
 const (
 	optionalInteger = "integer, optional"
 	oneOf           = "one of"
+	object          = "JSON object"
+	optionalObject  = "JSON object, optional"
 )
 
 func TestHint(t *testing.T) {
 	t.Parallel()
 
 	tests := map[string][]string{
-		remoteStart: {
-			optionalInteger, "text", "JSON object, optional",
+		requestStart: {
+			optionalInteger, optionalObject, object, integer, optionalObject,
 		},
-		"RemoteStopTransaction": {integer},
-		"Reset":                 {oneOf},
+		"RequestStopTransaction": {"text"},
+		resetStation:             {oneOf, optionalInteger},
 		reserveNow: {
-			integer, "dateTime", "text", "text, optional", integer,
+			integer, "dateTime", "text, optional", object, optionalInteger,
+			optionalObject,
 		},
-		sendLocalList: {integer, "JSON array, optional", oneOf},
+		sendLocalList: {"JSON array, optional", integer, oneOf},
 		"GetLog": {
-			oneOf, integer, optionalInteger, optionalInteger,
-			"JSON object",
+			object, oneOf, integer, optionalInteger, optionalInteger,
 		},
-		clearProfile: {
-			optionalInteger, optionalInteger, "one of, optional",
-			optionalInteger,
-		},
-		"GetCompositeSchedule": {integer, integer, "one of, optional"},
-		"SetChargingProfile":   {integer, "JSON object"},
+		clearProfile:           {optionalInteger, optionalObject},
+		"GetCompositeSchedule": {integer, "one of, optional", integer},
+		"SetChargingProfile":   {integer, object},
 		getConfiguration:       {"a comma between items, optional"},
+		getCertificates:        {oneOf},
+		"CertificateSigned": {
+			"text", "one of, optional", optionalInteger,
+		},
 	}
 
 	for name, want := range tests {
-		for index, each := range parameters(operationOf(t, name)) {
-			if got := each.hint(); got != want[index] {
-				t.Errorf(
-					"%s %s: hint = %q, want %q",
-					name, each.name(), got, want[index],
-				)
-			}
+		all := parameters(operationOf(t, name))
+
+		got := make([]string, 0, len(all))
+		for _, each := range all {
+			got = append(got, each.hint())
+		}
+
+		if !slices.Equal(got, want) {
+			t.Errorf("hints of %s = %q, want %q", name, got, want)
 		}
 	}
 }
@@ -165,29 +188,72 @@ func TestHint(t *testing.T) {
 func TestOptions(t *testing.T) {
 	t.Parallel()
 
-	purpose := parameters(operationOf(t, clearProfile))[2].options()
-	want := []string{
-		"", "ChargePointMaxProfile", "TxDefaultProfile", "TxProfile",
+	unit := parameters(operationOf(t, "GetCompositeSchedule"))[1].options()
+	want := []string{"", "W", "A"}
+
+	if !slices.Equal(unit, want) {
+		t.Errorf("options = %q, want %q", unit, want)
 	}
 
-	if !slices.Equal(purpose, want) {
-		t.Errorf("options = %q, want %q", purpose, want)
+	reset := parameters(operationOf(t, resetStation))[0].options()
+	if slices.Contains(reset, "") || !slices.Contains(reset, "Soft") {
+		t.Errorf("options of a required field = %q, want Soft and no empty one",
+			reset)
+	}
+}
+
+// The window offers the values that OCPP 1.6 has, so the first one is a good
+// start.
+func TestOptions16(t *testing.T) {
+	t.Parallel()
+
+	const (
+		csmsRoot         = "CSMSRootCertificate"
+		manufacturerRoot = "ManufacturerRootCertificate"
+	)
+
+	for name, want := range map[string][]string{
+		"InstallCertificate": {manufacturerRoot, csmsRoot},
+		getCertificates:      {csmsRoot, manufacturerRoot},
+		"CertificateSigned":  {"", "ChargingStationCertificate"},
+		resetStation:         {"Immediate", "Soft", "Hard"},
+		"GetLog":             {"DiagnosticsLog", "SecurityLog"},
+		sendLocalList:        {"Differential", "Full"},
+	} {
+		found := []string{}
+
+		for _, each := range parameters(operationOf(t, name)) {
+			found = append(found, each.options()...)
+		}
+
+		if !slices.Equal(found, want) {
+			t.Errorf("options of %s = %q, want %q", name, found, want)
+		}
+	}
+}
+
+// The window has the commands of OCPP 1.6 only: SetVariables came with OCPP
+// 2.0.1.
+func TestOperations(t *testing.T) {
+	t.Parallel()
+
+	for _, operation := range operations() {
+		if operation.Name() == "SetVariables" {
+			t.Error("the window has a command that OCPP 1.6 does not have")
+		}
 	}
 
-	reset := parameters(operationOf(t, "Reset"))[0].options()
-	if slices.Contains(reset, "") {
-		t.Errorf("options of a required field = %q, want no empty one", reset)
-	}
+	_ = operationOf(t, getConfiguration)
 }
 
 func TestCheck(t *testing.T) {
 	t.Parallel()
 
-	start := parameters(operationOf(t, remoteStart))
-	stop := parameters(operationOf(t, "RemoteStopTransaction"))[0]
+	start := parameters(operationOf(t, requestStart))
+	stop := parameters(operationOf(t, "RequestStopTransaction"))[0]
 
-	expiry := parameters(operationOf(t, reserveNow))[1]
-	list := parameters(operationOf(t, sendLocalList))[1]
+	until := parameters(operationOf(t, reserveNow))[1]
+	list := parameters(operationOf(t, sendLocalList))[0]
 
 	tests := []struct {
 		parameter *parameter
@@ -199,19 +265,21 @@ func TestCheck(t *testing.T) {
 		{start[0], "x", errNotInteger},
 		{start[0], "1.5", errNotInteger},
 		{start[0], "2147483648", errNotInteger},
-		{start[1], "", nil},
-		{start[1], "CARD-1", nil},
-		{start[2], "", nil},
-		{start[2], "{}", nil},
-		{start[2], "null", errNotObject},
-		{start[2], "{", errNotObject},
+		{start[2], "", errNotObject},
+		{start[2], card, nil},
+		{start[3], "4182", nil},
+		{start[3], "", errNotInteger},
+		{start[4], "", nil},
+		{start[4], "{}", nil},
+		{start[4], "null", errNotObject},
+		{start[4], "{", errNotObject},
 		{stop, "4182", nil},
-		{stop, "", errNotInteger},
-		{expiry, "2027-01-31T08:00:00+01:00", nil},
-		{expiry, "2027-01-31", errNotTime},
-		{expiry, "", errNotTime},
+		{stop, "", nil},
+		{until, "2027-01-31T08:00:00+01:00", nil},
+		{until, "2027-01-31", errNotTime},
+		{until, "", errNotTime},
 		{list, "", nil},
-		{list, `[{"idTag":"CARD-2"}]`, nil},
+		{list, `[{"idToken":{}}]`, nil},
 		{list, "{}", errNotArray},
 		{list, "null", errNotArray},
 	}

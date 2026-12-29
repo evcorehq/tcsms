@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	events16 "github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
 )
 
@@ -127,7 +127,7 @@ func TestConversationKeys(t *testing.T) {
 func TestSpecOf(t *testing.T) {
 	t.Parallel()
 
-	fields := new(events.Event).ProtoReflect().Descriptor().
+	fields := new(events16.Event).ProtoReflect().Descriptor().
 		Oneofs().Get(0).Fields()
 
 	for index := range fields.Len() {
@@ -171,7 +171,7 @@ func TestSplitFields(t *testing.T) {
 	t.Parallel()
 
 	request, answer := splitFields("DataTransfer", messageFields(
-		(&events.DataTransfer{VendorId: "com.example"}).ProtoReflect(), 0,
+		(&events16.DataTransfer{VendorId: "com.example"}).ProtoReflect(), 0,
 	))
 
 	if len(request) != 3 || request[0].name != "vendorId" {
@@ -198,14 +198,15 @@ func TestMessageFields(t *testing.T) {
 	t.Parallel()
 
 	phase := metered(1, 7, "3.7", "50")
-	sampled := phase.GetMeterValues().GetMeterValue()[0].GetSampledValue()
+	reading := phase.GetOcpp16().GetMeterValues().GetMeterValue()[0]
+	sampled := reading.GetSampledValue()
 	sampled[0].Phase = types.Phase_PHASE_L1
 	sampled[0].Location = types.Location_LOCATION_OUTLET
 
 	// The message has its time in UTC in every time zone of the user.
 	sent := testNow().Add(-time.Minute).UTC().Format(time.RFC3339)
 
-	got := messageFields(phase.GetMeterValues().ProtoReflect(), 0)
+	got := messageFields(phase.GetOcpp16().GetMeterValues().ProtoReflect(), 0)
 	want := []field{
 		{0, "connectorId", "1", false},
 		{0, "transactionId", "7", false},
@@ -221,7 +222,7 @@ func TestMessageFields(t *testing.T) {
 		t.Errorf("fields = %v, want %v", got, want)
 	}
 
-	unknown := &events.StatusNotification{Status: 99, ConnectorId: 0}
+	unknown := &events16.StatusNotification{Status: 99, ConnectorId: 0}
 
 	got = messageFields(unknown.ProtoReflect(), 0)
 	if !slices.Contains(got, field{0, "status", "99", false}) ||

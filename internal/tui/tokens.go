@@ -11,7 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/huh/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
 	"github.com/evcorehq/tcsms/token"
 	"github.com/evcorehq/tcsms/tokenapi"
@@ -167,7 +167,7 @@ func (m *Model) acceptRefused() tea.Cmd {
 	}
 
 	return m.openTokenForm("Accept idTag", tokenapi.Token{
-		ID:      refused[0].GetStartTransaction().GetIdTag(),
+		ID:      refused[0].GetOcpp16().GetStartTransaction().GetIdTag(),
 		Status:  token.StatusAccepted.String(),
 		GroupID: "",
 
@@ -292,7 +292,7 @@ func (m *Model) refusedTags() []*events.Event {
 	seen := map[string]bool{}
 
 	for _, event := range slices.Backward(m.events()) {
-		start := event.GetStartTransaction()
+		start := event.GetOcpp16().GetStartTransaction()
 		idTag := strings.ToLower(start.GetIdTag())
 
 		if start == nil || seen[idTag] {
@@ -410,7 +410,7 @@ func (m *Model) tokenColor(status string) color.Color {
 // lastTransaction tells where and when an idTag last started one.
 func (m *Model) lastTransaction(idTag string) string {
 	for _, event := range slices.Backward(m.events()) {
-		start := event.GetStartTransaction()
+		start := event.GetOcpp16().GetStartTransaction()
 		if start != nil && strings.EqualFold(start.GetIdTag(), idTag) {
 			return clean(event.GetStationId()) + "  " +
 				ago(event.GetReceivedAt().AsTime(), m.moment())
@@ -426,7 +426,7 @@ func (m *Model) refusedPanel(width int) panel {
 	lines := make([]string, 0, len(refused)*3+1)
 
 	for index, event := range refused {
-		start := event.GetStartTransaction()
+		start := event.GetOcpp16().GetStartTransaction()
 		hint := ""
 
 		if index == 0 {

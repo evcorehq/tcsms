@@ -5,7 +5,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
 	"google.golang.org/grpc/status"
 )
 

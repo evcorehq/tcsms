@@ -188,7 +188,7 @@ func (s *Server) recordEvent(
 		return err
 	}
 
-	s.services.Sessions.Event201(stationID, converted)
+	_, _ = s.services.Sessions.Event(stationID, converted, nil)
 
 	return nil
 }

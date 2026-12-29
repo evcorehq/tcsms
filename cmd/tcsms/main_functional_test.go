@@ -102,8 +102,7 @@ func TestStartSigners_Authorities(t *testing.T) {
 
 	stop()
 
-	if built.ocpp16 == nil || built.ocpp201 == nil || built.ocpp21 == nil ||
-		built.v2g201 == nil || built.v2g == nil || built.v2g20 == nil ||
+	if built.station == nil || built.v2g == nil || built.v2g20 == nil ||
 		built.contractRoots == nil {
 		t.Errorf("signers = %v; want all of them", built)
 	}

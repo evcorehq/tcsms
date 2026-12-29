@@ -13,7 +13,7 @@ import (
 
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
-	"github.com/evcorehq/tcsms/internal/specjson"
+	"github.com/evcorehq/ocppapi/specjson"
 	"github.com/evcorehq/tcsms/token"
 )
 
@@ -54,7 +54,7 @@ func Read(account token.Account) (Driver, error) {
 
 	response := new(messages.AuthorizeResponse)
 
-	err = specjson.Read(body, response)
+	err = specjson.Unmarshal(body, response)
 	if err != nil {
 		return Driver{}, fmt.Errorf("account: %w", err)
 	}

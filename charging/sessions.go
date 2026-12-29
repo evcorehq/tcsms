@@ -4,7 +4,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/evcorehq/ocppapi/ocpp21/command"
+	"github.com/evcorehq/ocppapi/command"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
 	"google.golang.org/grpc"
@@ -17,7 +17,7 @@ const maxWaiting = 64
 // 2.1. Build it with [New]. It is safe for concurrent use.
 //
 // Its methods take the messages of OCPP 2.1, which have every field of the ones
-// of OCPP 2.0.1. A station of OCPP 2.0.1 gets the commands of its own version.
+// of OCPP 2.0.1. The engine writes each command in the version of the station.
 //
 // It is a connection to the engine: a command that goes through it reaches the
 // engine unchanged, and Sessions remembers the charging profiles that the
@@ -25,7 +25,7 @@ const maxWaiting = 64
 type Sessions struct {
 	engine   grpc.ClientConnInterface
 	stations map[string]*station
-	waiting  chan outgoing
+	waiting  chan *command.SetChargingProfileRequest
 	guard    sync.Mutex
 }
 
@@ -61,8 +61,6 @@ type transaction struct {
 	evseID int32
 	// hasCostLimit says that a limit in cost is active.
 	hasCostLimit bool
-	// is201 says that the station speaks OCPP 2.0.1.
-	is201 bool
 	// isPrepaid says that the limit of the prepaid card was sent.
 	isPrepaid bool
 }
@@ -82,7 +80,7 @@ func New(engine grpc.ClientConnInterface) *Sessions {
 	return &Sessions{
 		engine:   engine,
 		stations: map[string]*station{},
-		waiting:  make(chan outgoing, maxWaiting),
+		waiting:  make(chan *command.SetChargingProfileRequest, maxWaiting),
 		guard:    sync.Mutex{},
 	}
 }
@@ -91,6 +89,9 @@ func New(engine grpc.ClientConnInterface) *Sessions {
 // its response, or nil. driver is nil when the event has no idToken or the
 // idToken is not accepted. The second value says that the transaction has a
 // limit in cost, so the response needs the totalCost (E16.FR.11).
+//
+// OCPP 2.0.1 has no transactionLimit: pass a nil driver for a station of that
+// version, and ignore both values.
 func (s *Sessions) Event(
 	stationID string,
 	event *messages.TransactionEventRequest,
@@ -132,25 +133,6 @@ func (s *Sessions) Event(
 	running.hasCostLimit = running.hasCostLimit || limit.GetMaxCost() != ""
 
 	return limit, running.hasCostLimit
-}
-
-// Event201 is [Sessions.Event] for a station of OCPP 2.0.1, which has no
-// transactionLimit. From then on the charging profiles of the transaction go
-// out in that version.
-func (s *Sessions) Event201(
-	stationID string,
-	event *messages.TransactionEventRequest,
-) {
-	_, _ = s.Event(stationID, event, nil)
-
-	s.guard.Lock()
-	defer s.guard.Unlock()
-
-	running, isRunning := s.station(stationID).
-		transactions[event.GetTransactionInfo().GetTransactionId()]
-	if isRunning {
-		running.is201 = true
-	}
 }
 
 // station returns the state of a station. The caller holds the guard. The

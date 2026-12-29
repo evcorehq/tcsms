@@ -1,4 +1,6 @@
-package specjson
+// Package txlimit checks the limit of a transaction (OCPP 2.1,
+// TransactionLimitType) that comes from outside tcsms.
+package txlimit
 
 import (
 	"errors"
@@ -8,8 +10,8 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// ErrInvalidLimit is returned by [CheckLimit].
-var ErrInvalidLimit = errors.New(
+// ErrInvalid is returned by [Check].
+var ErrInvalid = errors.New(
 	"limit: needs one or more of maxCost, maxEnergy, maxTime and maxSoC, " +
 		"none below zero, and maxSoC at most 100",
 )
@@ -20,14 +22,14 @@ const (
 	maxSoC = 100
 )
 
-// CheckLimit returns [ErrInvalidLimit] when limit has no part, or a part out of
+// Check returns [ErrInvalid] when limit has no part, or a part out of
 // its range (TransactionLimitType).
-func CheckLimit(limit *types.TransactionLimitType) error {
+func Check(limit *types.TransactionLimitType) error {
 	if limit == nil || proto.Equal(limit, new(types.TransactionLimitType)) ||
 		isNegative(limit.MaxCost) || isNegative(limit.MaxEnergy) ||
 		limit.GetMaxTime() < zero || limit.GetMaxSoC() < zero ||
 		limit.GetMaxSoC() > maxSoC {
-		return ErrInvalidLimit
+		return ErrInvalid
 	}
 
 	return nil

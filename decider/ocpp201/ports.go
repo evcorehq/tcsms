@@ -6,6 +6,7 @@ import (
 	"github.com/evcorehq/ocppapi/ocpp201/messages"
 	messages21 "github.com/evcorehq/ocppapi/ocpp21/messages"
 	types21 "github.com/evcorehq/ocppapi/ocpp21/types"
+	"github.com/evcorehq/tcsms/charging"
 )
 
 // Costs gives the cost of a transaction. A cost.Calculator201 is one.
@@ -32,8 +33,13 @@ type Signer interface {
 
 // Sessions holds the running transactions. A charging.Sessions is one.
 type Sessions interface {
-	// Event201 records an event of a station of OCPP 2.0.1.
-	Event201(stationID string, event *messages21.TransactionEventRequest)
+	// Event records an event of a transaction. Its values are for OCPP 2.1:
+	// OCPP 2.0.1 has no transactionLimit.
+	Event(
+		stationID string,
+		event *messages21.TransactionEventRequest,
+		driver *charging.Driver,
+	) (*types21.TransactionLimitType, bool)
 	// Needs answers the charging needs of an EV.
 	Needs(
 		stationID string, request *messages21.NotifyEVChargingNeedsRequest,

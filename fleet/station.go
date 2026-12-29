@@ -5,7 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
+	events16 "github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
 )
 
@@ -24,9 +25,9 @@ type Station struct {
 	// Subprotocol is the one agreed in the last handshake.
 	Subprotocol string
 	// Closed is how the last connection closed; nil while none did.
-	Closed *events.Disconnected
+	Closed *events16.Disconnected
 	// Boot is the last BootNotification; nil before the first one.
-	Boot *events.BootNotification
+	Boot *events16.BootNotification
 	// BootedAt is when the engine received Boot.
 	BootedAt time.Time
 	// LastEventAt is when the engine received the last event.
@@ -41,7 +42,7 @@ type Connector struct {
 	// ID is the connectorId.
 	ID int32
 	// Status is the last StatusNotification; nil before the first one.
-	Status *events.StatusNotification
+	Status *events16.StatusNotification
 	// History holds the status changes, oldest first.
 	History []StatusChange
 	// Transaction is the open transaction; nil when there is none.
@@ -61,7 +62,7 @@ type Transaction struct {
 	// ID is the transactionId that the engine issued.
 	ID int32
 	// Start is the StartTransaction that opened it.
-	Start *events.StartTransaction
+	Start *events16.StartTransaction
 }
 
 // newStation returns a Charge Point that reported nothing yet.
@@ -122,7 +123,7 @@ func (s *Station) Power() float64 {
 // given time.
 func (s *Station) apply(event *events.Event, receivedAt time.Time) {
 	s.LastEventAt = receivedAt
-	closed := event.GetDisconnected()
+	closed := event.GetOcpp16().GetDisconnected()
 
 	// Any other event proves that the connection is open, also when the
 	// first events of the stream are gone.
@@ -131,23 +132,23 @@ func (s *Station) apply(event *events.Event, receivedAt time.Time) {
 		s.ConnectionAt = receivedAt
 	}
 
-	switch body := event.GetBody().(type) {
-	case *events.Event_Connected:
+	switch body := event.GetOcpp16().GetBody().(type) {
+	case *events16.Event_Connected:
 		s.Subprotocol = body.Connected.GetSubprotocol()
 		s.ConnectionAt = receivedAt
-	case *events.Event_Disconnected:
+	case *events16.Event_Disconnected:
 		s.Closed = closed
-	case *events.Event_BootNotification:
+	case *events16.Event_BootNotification:
 		s.Boot = body.BootNotification
 		s.BootedAt = receivedAt
-	case *events.Event_StatusNotification:
+	case *events16.Event_StatusNotification:
 		s.status(body.StatusNotification, receivedAt)
-	case *events.Event_StartTransaction:
+	case *events16.Event_StartTransaction:
 		s.start(body.StartTransaction)
-	case *events.Event_MeterValues:
+	case *events16.Event_MeterValues:
 		connector := s.ensureConnector(body.MeterValues.GetConnectorId())
 		connector.record(body.MeterValues.GetMeterValue())
-	case *events.Event_StopTransaction:
+	case *events16.Event_StopTransaction:
 		s.stop(body.StopTransaction)
 	default:
 		// DataTransfer, and any event a later API adds, changes no state.
@@ -176,7 +177,7 @@ func (s *Station) ensureConnector(connectorID int32) *Connector {
 // Charge Point or, without one, the time of receipt (OCPP 1.6, section
 // 6.47).
 func (s *Station) status(
-	notification *events.StatusNotification,
+	notification *events16.StatusNotification,
 	receivedAt time.Time,
 ) {
 	connector := s.ensureConnector(notification.GetConnectorId())
@@ -202,7 +203,7 @@ func (s *Station) status(
 
 // start opens a transaction. A connector has one transaction at a time, so
 // a new one replaces a transaction whose StopTransaction never came.
-func (s *Station) start(start *events.StartTransaction) {
+func (s *Station) start(start *events16.StartTransaction) {
 	s.ensureConnector(start.GetConnectorId()).Transaction = &Transaction{
 		ID:    start.GetTransactionId(),
 		Start: start,
@@ -211,7 +212,7 @@ func (s *Station) start(start *events.StartTransaction) {
 
 // stop closes a transaction. StopTransaction names no connector, only the
 // transaction (OCPP 1.6, section 6.49).
-func (s *Station) stop(stop *events.StopTransaction) {
+func (s *Station) stop(stop *events16.StopTransaction) {
 	for _, connector := range s.connectors {
 		open := connector.Transaction
 		if open == nil || open.ID != stop.GetTransactionId() {

@@ -9,7 +9,7 @@ import (
 	"charm.land/glamour/v2/ansi"
 	"charm.land/glamour/v2/styles"
 	"charm.land/lipgloss/v2"
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
 )
 
 // fieldNameWidth is the width of the names in a decoded message.
@@ -73,7 +73,7 @@ func (m *Model) scrolled(drawn panel, width, height int) string {
 
 // decoded returns the fields of the request and of the answer.
 func (m *Model) decoded(event *events.Event, name string, width int) []string {
-	message := event.ProtoReflect()
+	message := event.GetOcpp16().ProtoReflect()
 
 	body := message.WhichOneof(message.Descriptor().Oneofs().Get(0))
 	if body == nil {

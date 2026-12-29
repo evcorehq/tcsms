@@ -5,7 +5,8 @@ import "github.com/evcorehq/tcsms/fleet"
 ```
 
 Package fleet rebuilds the state of the Charge Points from the events of the
-engine's OCPP 1.6 Events API (github.com/evcorehq/ocppapi).
+engine's Events API (github.com/evcorehq/ocppapi). It knows the events of OCPP
+1.6 only.
 
 [Fleet] is the state: which Charge Points are connected, the status of each
 connector, the open transactions and the latest meter values. Apply changes it
@@ -30,8 +31,10 @@ log := fleet.NewLog(1000)
 connected := &events.Event{
     EventId:   "1",
     StationId: "CP001",
-    Body: &events.Event_Connected{
-        Connected: &events.Connected{Subprotocol: "ocpp1.6"},
+    Body: &events.Event_Ocpp16{
+        Ocpp16: &events16.Event{Body: &events16.Event_Connected{
+            Connected: &events16.Connected{Subprotocol: "ocpp1.6"},
+        }},
     },
 }
 

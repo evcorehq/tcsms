@@ -44,29 +44,32 @@ type specEntry struct {
 }
 
 // commandSection returns the section of an operation that the Central
-// System starts, in OCPP 1.6 or in the Security Whitepaper. It returns
+// System starts, in OCPP 1.6 or in the Security Whitepaper. It takes the name
+// of the command in the API and the name of the message in OCPP 1.6. It returns
 // nothing when this program does not know the operation.
 func commandSection(action string) string {
 	return map[string]string{
-		"CancelReservation":      "5.1",
-		"ChangeAvailability":     "5.2",
-		"ChangeConfiguration":    "5.3",
-		"ClearCache":             "5.4",
-		"ClearChargingProfile":   "5.5",
-		dataTransfer:             "5.6",
-		"GetCompositeSchedule":   "5.7",
-		"GetConfiguration":       "5.8",
-		"GetDiagnostics":         "5.9",
-		"GetLocalListVersion":    "5.10",
-		"RemoteStartTransaction": "5.11",
-		"RemoteStopTransaction":  "5.12",
-		"ReserveNow":             "5.13",
-		"Reset":                  "5.14",
-		"SendLocalList":          "5.15",
-		"SetChargingProfile":     "5.16",
-		"TriggerMessage":         "5.17",
-		"UnlockConnector":        "5.18",
-		"UpdateFirmware":         "5.19",
+		"CancelReservation":       "5.1",
+		"ChangeAvailability":      "5.2",
+		"ChangeConfiguration":     "5.3",
+		"ClearCache":              "5.4",
+		"ClearChargingProfile":    "5.5",
+		dataTransfer:              "5.6",
+		"GetCompositeSchedule":    "5.7",
+		"GetConfiguration":        "5.8",
+		"GetDiagnostics":          "5.9",
+		"GetLocalListVersion":     "5.10",
+		"RemoteStartTransaction":  "5.11",
+		"RemoteStopTransaction":   "5.12",
+		"RequestStartTransaction": "5.11",
+		"RequestStopTransaction":  "5.12",
+		"ReserveNow":              "5.13",
+		"Reset":                   "5.14",
+		"SendLocalList":           "5.15",
+		"SetChargingProfile":      "5.16",
+		"TriggerMessage":          "5.17",
+		"UnlockConnector":         "5.18",
+		"UpdateFirmware":          "5.19",
 
 		"CertificateSigned":          "A02",
 		"DeleteCertificate":          "M04",

@@ -120,9 +120,10 @@ transaction, a graph of its meter values and the status history of each
 connector. The Conversation screen draws its messages as a sequence diagram,
 with every field of the selected one and what the spec says about it, and a
 link to that section. The command window, over any screen, sends an operation
-such as RemoteStartTransaction to the selected Charge Point and shows the
-answer; the conversation shows it too. The Tokens screen changes the token
-table, and lists the idTags of refused transactions.
+such as RequestStartTransaction to the selected Charge Point, and shows the
+message that it got and its answer in the words of OCPP 1.6; the conversation
+shows them too. The Tokens screen changes the token table, and lists the idTags
+of refused transactions.
 
 A replay shows the past: every screen goes back to the fleet, the messages
 and the graphs of that moment, and plays on from there. The TUI keeps the last
@@ -182,7 +183,7 @@ What runs today:
 | Charging API | [`chargingapi`](chargingapi) | Set the limit of a transaction, and turn the charging profiles for an EV off, over HTTP |
 | Payment API | [`paymentapi`](paymentapi) | The call of a payment terminal, the page behind a QR code and the receipts, over HTTP |
 | Engine connection | [`engineapi`](engineapi) | The gRPC connection to the engine's APIs, with its token and TLS. Any Go CSMS can use it |
-| Operator commands | [`commandapi`](commandapi) | `POST /stations/{id}/commands/{action}` with the spec's request payload: the operations the CSMS sends in the OCPP version of the station, through the engine's Command API; the answer is the station's response payload. It splits a list that is longer than the station's `ItemsPerMessage` (OCPP 2.0.1 and 2.1) |
+| Operator commands | [`commandapi`](commandapi) | `POST /stations/{id}/commands/{action}` with the request payload of OCPP 2.1, for a station of every version, through the engine's Command API. The answer is the response payload, with the messages as they went over the wire. It splits a list that is longer than the station's `ItemsPerMessage` (OCPP 2.0.1 and 2.1) |
 | Certificate renewal | [`renewal`](renewal) | Checks the Certificate Signing Request of a station, signs it with a test Certificate Authority and sends the certificate with CertificateSigned ([ADR 0005](docs/adr/0005-test-certificate-authority.md)) |
 | Fleet state | [`fleet`](fleet) | The state of the Charge Points, rebuilt from the engine's Events API. The terminal UI draws it |
 | Load command | `cmd/tcsms-load` | Creates the stations of a list in the engine, and their cards in the token table |
@@ -240,21 +241,30 @@ curl localhost:8081/stations/CS001/boot-notification
 ```
 
 An operator command, with `curl`. The body and the answer are the
-payloads of the spec, with its enumeration values:
+payloads of OCPP 2.1, with its enumeration values, for a station of every
+version. The engine knows the version from the connection of the station, and
+puts the message in the words of that version. The member `exchange` shows what
+went over the wire. This is a station of OCPP 1.6:
 
 ```sh
-curl -X POST localhost:8081/stations/CP001/commands/Reset -d '{"type":"Soft"}'
-# {"status":"Accepted"}
+curl -X POST localhost:8081/stations/CP001/commands/RequestStopTransaction \
+  -d '{"transactionId":"4182"}'
+# {"exchange":{"action":"RemoteStopTransaction","ocppVersion":"1.6",
+#   "request":{"transactionId":4182},"response":{"status":"Accepted"}},
+#   "status":"Accepted"}
 ```
 
-The OCPP version is the one of the last connection of the station. The
-operations are those that the CSMS sends in that version, for example
-`ChangeConfiguration` in OCPP 1.6 and `SetVariables` in OCPP 2.0.1 and 2.1. The
-answer is 400 for a payload the spec refuses, 404 for a station that the
-engine does not have or an action that its version does not have, 409 when
-the station is not accepted yet, so OCPP 2.x forbids the command, 502 when
-the station answers with a CALLERROR, 503 when the station is not connected
-and 504 when it does not answer in time.
+Some commands exist in some versions only, for example `ChangeConfiguration` in
+OCPP 1.6 and `SetVariables` in OCPP 2.0.1 and 2.1. The answers are:
+
+| Code | When |
+| --- | --- |
+| 400 | The spec refuses the payload, or the version of the station has no words for a field or a value |
+| 404 | No OCPP version has the action |
+| 409 | The version of the station does not have the command, or the station is not accepted yet, so OCPP 2.x forbids the command |
+| 502 | The station answered with a CALLERROR |
+| 503 | The station is not connected |
+| 504 | The station did not answer in time |
 
 For the stations of OCPP 2.1 the HTTP API has these routes too:
 
@@ -283,10 +293,10 @@ modules:
 | --- | --- |
 | [`github.com/jackc/pgx/v5`](https://github.com/jackc/pgx) | The PostgreSQL driver, used only behind `database/sql` (plan "Technical stack") |
 | [`github.com/golang-migrate/migrate/v4`](https://github.com/golang-migrate/migrate) | Runs the SQL migrations on start ([ADR 0004](docs/adr/0004-golang-migrate.md)). The standard library has no migration tool; this one replaced 240 lines of our own, and its command line tool repairs a failed migration. It adds one more module, `jackc/pgerrcode`. Only `postgres` imports it |
-| [`github.com/evcorehq/ocppapi`](https://github.com/evcorehq/ocppapi) | The Decider and Command APIs of OCPP 1.6, the only engine piece this CSMS imports (plan "Repositories and modules") |
+| [`github.com/evcorehq/ocppapi`](https://github.com/evcorehq/ocppapi) | The Decider, Command, Events and Data APIs of the engine, the only engine piece this CSMS imports (plan "Repositories and modules") |
 | [`google.golang.org/grpc`](https://github.com/grpc/grpc-go) | The gRPC server of the Decider service and the client of the engine's Command API (ADR 0014 in evcorehq/ocpp) |
 | [`golang.org/x/crypto`](https://pkg.go.dev/golang.org/x/crypto/ocsp) | Only its package `ocsp`: the OCSP requests and responses of contract certificates ([ADR 0006](docs/adr/0006-ocsp-for-contract-certificates.md)). The standard library has none |
-| [`google.golang.org/protobuf`](https://github.com/protocolbuffers/protobuf-go) | protojson and protoreflect: the spec's JSON payload of an operator command to and from the Command API's messages |
+| [`google.golang.org/protobuf`](https://github.com/protocolbuffers/protobuf-go) | protoreflect: the messages of the Command API by the name of the command, and the forms of the terminal UI |
 | [`charm.land/bubbletea/v2`](https://github.com/charmbracelet/bubbletea) | Terminal UI only: the program loop, the keys and the screen ([ADR 0003](docs/adr/0003-terminal-ui-with-charm.md)) |
 | [`charm.land/lipgloss/v2`](https://github.com/charmbracelet/lipgloss) | Terminal UI only: colors and layout (ADR 0003) |
 | [`charm.land/bubbles/v2`](https://github.com/charmbracelet/bubbles) | Terminal UI only: the key help and the text field (ADR 0003) |

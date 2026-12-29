@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"encoding/json"
 	"image/color"
 	"regexp"
 	"slices"
@@ -13,6 +14,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/huh/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/evcorehq/tcsms/fleet"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
@@ -22,8 +24,8 @@ const (
 	windowMaxHeight = 28
 	// windowMargin is what stays visible of the screen behind the window.
 	windowMargin = 2
-	// operationWidth fits RemoteStartTransaction and its cursor.
-	operationWidth = 25
+	// operationWidth fits GetInstalledCertificateIds and its cursor.
+	operationWidth = 29
 )
 
 // sentCommand is a command that this program sent, with its answer.
@@ -31,9 +33,16 @@ type sentCommand struct {
 	id      string
 	station string
 	action  string
-	// request and response are the payloads of the .req and the .conf.
+	// request and response are the payloads. They have the form of the
+	// Command API until the answer comes, and then the form of the messages
+	// of the Charge Point.
 	request, response string
-	sentAt            time.Time
+	// omitted holds the fields of the request that OCPP 1.6 has no place for.
+	omitted []string
+	// onWire tells that action, request and response are those of the
+	// messages of the Charge Point.
+	onWire bool
+	sentAt time.Time
 	// took is how long the answer took; 0 while there is none.
 	took time.Duration
 	// problem tells why there is no .conf.
@@ -206,10 +215,21 @@ func (m *Model) formField(each *parameter) huh.Field {
 }
 
 // knownValue returns the value that a field most likely gets: the shown
-// connector and its transaction.
+// connector and its transaction. A connector of OCPP 1.6 is an EVSE with one
+// connector.
 func (m *Model) knownValue(each *parameter) string {
 	if names := each.options(); len(names) > 0 {
 		return names[0]
+	}
+
+	switch each.name() {
+	case "connectorId":
+		return "1"
+	case "remoteStartId":
+		return strconv.Itoa(len(m.commands) + 1)
+	case "idToken":
+		return `{"idToken":"","type":"ISO14443"}`
+	default:
 	}
 
 	station, _ := m.state().Station(m.window.station)
@@ -219,11 +239,28 @@ func (m *Model) knownValue(each *parameter) string {
 		return ""
 	}
 
-	switch {
-	case each.name() == "connectorId" && connector.ID > 0:
-		return strconv.Itoa(int(connector.ID))
-	case each.name() == "transactionId" && connector.Transaction != nil:
+	return connectorValue(each.name(), connector)
+}
+
+// connectorValue returns the value of the field name for the shown connector,
+// or "" when the field is not about it.
+func connectorValue(name string, connector *fleet.Connector) string {
+	if name == "transactionId" && connector.Transaction != nil {
 		return strconv.Itoa(int(connector.Transaction.ID))
+	}
+
+	// Connector 0 is the whole Charge Point.
+	if connector.ID == 0 {
+		return ""
+	}
+
+	evse := strconv.Itoa(int(connector.ID))
+
+	switch name {
+	case "evseId":
+		return evse
+	case "evse":
+		return `{"id":` + evse + `}`
 	default:
 		return ""
 	}
@@ -260,6 +297,8 @@ func (m *Model) send(window *commandWindow) tea.Cmd {
 		action:   window.action,
 		request:  payload(window.parameters),
 		response: "",
+		omitted:  nil,
+		onWire:   false,
 		sentAt:   m.now,
 		took:     0,
 		problem:  "",
@@ -285,8 +324,35 @@ func (m *Model) send(window *commandWindow) tea.Cmd {
 	}
 }
 
-// receiveAnswer records the answer to a command.
+// exchanged is the part of an answer with the messages of the Charge Point:
+// the CALL and the CALLRESULT.
+type exchanged struct {
+	Exchange exchange `json:"exchange"`
+}
+
+// exchange is a CALL with its CALLRESULT, and the fields that the CALL has no
+// place for.
+type exchange struct {
+	Action   string          `json:"action"`
+	Request  json.RawMessage `json:"request"`
+	Response json.RawMessage `json:"response"`
+	Omitted  []string        `json:"omitted"`
+}
+
+// receiveAnswer records the answer to a command. The program shows the messages
+// that the Charge Point got and sent, so it takes them from the answer.
 func receiveAnswer(msg answerMsg) {
+	var answer exchanged
+
+	err := json.Unmarshal([]byte(msg.response), &answer)
+	if err == nil && answer.Exchange.Action != "" {
+		msg.command.action = answer.Exchange.Action
+		msg.command.request = string(answer.Exchange.Request)
+		msg.response = string(answer.Exchange.Response)
+		msg.command.omitted = answer.Exchange.Omitted
+		msg.command.onWire = true
+	}
+
 	msg.command.response = msg.response
 	msg.command.problem = msg.problem
 	msg.command.took = msg.took
@@ -407,7 +473,7 @@ func (m *Model) windowLines(width int) []string {
 		view := strings.TrimRight(window.form.View(), " \n")
 		lines := strings.Split(view, "\n")
 		lines = append(
-			lines, "", m.colors.faint.Render(window.action+".req"),
+			lines, "", m.colors.faint.Render(window.action+requestSuffix),
 		)
 		lines = append(
 			lines, m.jsonLines(payload(window.parameters), width)...,
@@ -433,10 +499,34 @@ func (m *Model) keyHint(name, does string) string {
 	return m.colors.key.Render(name) + " " + m.colors.faint.Render(does)
 }
 
+// requestSuffix ends the name of a request of the Command API.
+const requestSuffix = "Request"
+
+// title returns the name of the request: of the Command API, or of OCPP 1.6
+// when the Charge Point answered it.
+func (s *sentCommand) title() string {
+	if s.onWire {
+		return s.action + ".req"
+	}
+
+	return s.action + requestSuffix
+}
+
 // commandLines returns the two payloads of a command.
 func (m *Model) commandLines(sent *sentCommand, width int) []string {
-	lines := []string{m.colors.title.Render(sent.action + ".req")}
+	lines := []string{m.colors.title.Render(sent.title())}
 	lines = append(lines, m.jsonLines(sent.request, width)...)
+
+	if len(sent.omitted) > 0 {
+		note := "Not in OCPP 1.6, so not sent: " +
+			strings.Join(sent.omitted, ", ")
+		wrapped := lipgloss.Wrap(clean(note), width, " ")
+
+		for line := range strings.SplitSeq(wrapped, "\n") {
+			lines = append(lines, m.colors.faint.Render(line))
+		}
+	}
+
 	lines = append(lines, "")
 
 	switch {

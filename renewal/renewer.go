@@ -36,8 +36,8 @@ type accepted struct {
 	stationID string
 }
 
-// Renewer renews the certificates of the stations of one OCPP version. Build it
-// with [New]. It is safe for concurrent use.
+// Renewer renews one kind of certificate of the stations. Build it with [New]
+// or [NewV2G]. It is safe for concurrent use.
 type Renewer struct {
 	authority *Authority
 	stations  Stations
@@ -47,7 +47,7 @@ type Renewer struct {
 }
 
 // New returns a Renewer that has authority sign the requests, and sends the
-// certificates with send: [OCPP16], [OCPP201] or [OCPP21].
+// certificates with send: [Station].
 func New(
 	authority *Authority,
 	stations Stations,
@@ -65,8 +65,8 @@ func New(
 // NewV2G returns a Renewer for the V2G certificates of the stations, which they
 // show to an EV (ISO 15118). authority is a V2G root or one of its sub CAs. The
 // Renewer does not check the subject of a request, because the engine does not
-// have the one of a V2G certificate. Use the Sender [V2G201],
-// [V2G21] or [V2G20For21].
+// have the one of a V2G certificate. Use the Sender [V2G] or
+// [V2G20].
 func NewV2G(authority *Authority, send Sender) *Renewer {
 	return &Renewer{
 		authority: authority,

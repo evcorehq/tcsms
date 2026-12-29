@@ -5,7 +5,7 @@ package engineapi_test
 import (
 	"fmt"
 
-	"github.com/evcorehq/ocppapi/ocpp16/command"
+	"github.com/evcorehq/ocppapi/command"
 	"github.com/evcorehq/tcsms/engineapi"
 )
 

@@ -14,7 +14,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/evcorehq/ocppapi/ocpp16/command"
+	"github.com/evcorehq/ocppapi/command"
 	"github.com/evcorehq/tcsms/engineapi"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"

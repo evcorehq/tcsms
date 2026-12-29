@@ -1,8 +1,22 @@
 package cost
 
 import (
+	"context"
 	"math/big"
+
+	"github.com/evcorehq/ocppapi/data"
+	"google.golang.org/grpc"
 )
+
+// Transactions gives the events of a transaction that the engine has. The
+// client of its Data API is one.
+type Transactions interface {
+	GetTransaction(
+		ctx context.Context,
+		request *data.GetTransactionRequest,
+		options ...grpc.CallOption,
+	) (*data.GetTransactionResponse, error)
+}
 
 // The numbers of readings that matter: with none, or with one only, there is no
 // difference.
@@ -38,4 +52,23 @@ func (t Tariff) total(
 	}
 
 	return t.of(energy), true
+}
+
+// transactionOf returns the transaction that the engine has, or nil when it
+// does not give one.
+func transactionOf(
+	ctx context.Context,
+	transactions Transactions,
+	stationID, transactionID string,
+) *data.Transaction {
+	answer, err := transactions.GetTransaction(
+		ctx, &data.GetTransactionRequest{
+			StationId: stationID, TransactionId: transactionID,
+		},
+	)
+	if err != nil {
+		return nil
+	}
+
+	return answer.GetTransaction()
 }

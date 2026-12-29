@@ -11,8 +11,8 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	"github.com/evcorehq/ocppapi/admin"
-	"github.com/evcorehq/ocppapi/ocpp16/command"
+	"github.com/evcorehq/ocppapi/command"
+	"github.com/evcorehq/ocppapi/ocpp21/types"
 	"github.com/evcorehq/tcsms/commandapi"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -27,25 +27,10 @@ func (engine) Reset(
 	context.Context,
 	*command.ResetRequest,
 ) (*command.ResetResponse, error) {
-	return &command.ResetResponse{
-		Status: command.ResetStatus_RESET_STATUS_ACCEPTED,
-	}, nil
-}
+	answer := new(command.ResetResponse)
+	answer.Status = types.ResetStatusEnumType_RESET_STATUS_ENUM_TYPE_ACCEPTED
 
-// stations stands in for the engine's Administration API: every station uses
-// OCPP 1.6.
-type stations struct {
-	admin.UnimplementedAdministrationServiceServer
-}
-
-func (stations) GetStation(
-	context.Context,
-	*admin.GetStationRequest,
-) (*admin.GetStationResponse, error) {
-	station := new(admin.Station)
-	station.Subprotocol = "ocpp1.6"
-
-	return &admin.GetStationResponse{Station: station}, nil
+	return answer, nil
 }
 
 // The operator asks the CSMS to soft-reset Charge Point CP001.
@@ -57,11 +42,6 @@ func ExampleNewHandler() {
 	command.RegisterCommandServiceServer(server, engine{
 		UnimplementedCommandServiceServer: command.
 			UnimplementedCommandServiceServer{},
-	})
-
-	admin.RegisterAdministrationServiceServer(server, stations{
-		UnimplementedAdministrationServiceServer: admin.
-			UnimplementedAdministrationServiceServer{},
 	})
 
 	go func() { _ = server.Serve(listener) }()

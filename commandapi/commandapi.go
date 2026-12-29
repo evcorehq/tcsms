@@ -8,17 +8,14 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/evcorehq/ocppapi/admin"
-	command16 "github.com/evcorehq/ocppapi/ocpp16/command"
-	command201 "github.com/evcorehq/ocppapi/ocpp201/command"
-	command21 "github.com/evcorehq/ocppapi/ocpp21/command"
-	"github.com/evcorehq/tcsms/internal/specjson"
+	"github.com/evcorehq/ocppapi/command"
+	"github.com/evcorehq/ocppapi/specjson"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
-	"google.golang.org/protobuf/types/dynamicpb"
+	"google.golang.org/protobuf/reflect/protoregistry"
 )
 
 // maxBodyBytes is the largest request body the API reads. A SendLocalList of
@@ -26,14 +23,23 @@ import (
 // one Full update and then Differential updates.
 const maxBodyBytes = 64 << 10
 
-// stationIDField is the proto field of every request that holds the
-// Charge Point identity. The API sets it from the path.
-const stationIDField = "station_id"
+// The fields that the API gives a meaning.
+const (
+	// stationIDField is the field of every request that holds the identity of
+	// the station. The API sets it from the path.
+	stationIDField = "station_id"
+	// exchangeField is the field of every response that holds the CALL and
+	// the CALLRESULT.
+	exchangeField = "exchange"
+)
+
+// oneMessage is the number of messages of a command that is not split.
+const oneMessage = 1
 
 // errStationInBody reports a body that names the station: the station id
 // is in the path.
 var errStationInBody = errors.New(
-	"body: member stationId: the station id is in the path",
+	"stationId: the station id is in the path",
 )
 
 // The messages of the errors the API writes itself.
@@ -42,10 +48,6 @@ const (
 	msgNoRoute    = "no such route"
 	msgNotAllowed = "method not allowed"
 	msgEngine     = "engine failed"
-	msgNoStation  = "no such station"
-	// msgNeverConnected is the text for a station whose OCPP version nobody
-	// knows yet.
-	msgNeverConnected = "the station has not connected yet"
 )
 
 // errorBody is the body of every refused request.
@@ -53,28 +55,18 @@ type errorBody struct {
 	Error string `json:"error"`
 }
 
-// operations holds the Command API of each OCPP version, by the WebSocket
-// subprotocol of the station.
+// operations holds the messages that the CSMS sends: the methods of the Command
+// API.
 //
 //nolint:gochecknoglobals // a read-only table of generated descriptors
-var operations = map[string]protoreflect.MethodDescriptors{
-	"ocpp1.6": command16.File_ocppapi_ocpp16_command_v1_command_proto.
-		Services().ByName(commandService).Methods(),
-	"ocpp2.0.1": command201.File_ocppapi_ocpp201_command_v1_command_proto.
-		Services().ByName(commandService).Methods(),
-	"ocpp2.1": command21.File_ocppapi_ocpp21_command_v1_command_proto.
-		Services().ByName(commandService).Methods(),
-}
-
-// commandService is the name of the service of each Command API.
-const commandService = "CommandService"
+var operations = command.File_ocppapi_command_v1_command_proto.
+	Services().ByName("CommandService").Methods()
 
 // handler serves the route of the API on one engine.
 type handler struct {
-	engine   grpc.ClientConnInterface
-	stations admin.AdministrationServiceClient
-	limits   *limits
-	turns    *turns
+	engine grpc.ClientConnInterface
+	limits *limits
+	turns  *turns
 }
 
 // NewHandler returns an http.Handler that serves the operator commands through
@@ -82,10 +74,9 @@ type handler struct {
 // safe for concurrent use.
 func NewHandler(engine grpc.ClientConnInterface) http.Handler {
 	routes := handler{
-		engine:   engine,
-		stations: admin.NewAdministrationServiceClient(engine),
-		limits:   new(limits),
-		turns:    new(turns),
+		engine: engine,
+		limits: new(limits),
+		turns:  new(turns),
 	}
 
 	mux := http.NewServeMux()
@@ -107,21 +98,21 @@ func NewHandler(engine grpc.ClientConnInterface) http.Handler {
 func (h handler) send(writer http.ResponseWriter, request *http.Request) {
 	stationID := request.PathValue("id")
 
-	version, err := h.version(request.Context(), stationID)
-	if err != nil {
-		writeCallError(writer, err)
-
-		return
-	}
-
-	operation := findOperation(version, request.PathValue("action"))
+	operation := operations.ByName(
+		protoreflect.Name(request.PathValue("action")),
+	)
 	if operation == nil {
 		writeError(writer, http.StatusNotFound, msgNoAction)
 
 		return
 	}
 
-	message := dynamicpb.NewMessage(operation.Input())
+	message, err := newMessage(operation.Input())
+	if err != nil {
+		writeError(writer, http.StatusBadGateway, msgEngine)
+
+		return
+	}
 
 	err = readRequest(writer, request, message)
 	if err != nil {
@@ -131,7 +122,7 @@ func (h handler) send(writer http.ResponseWriter, request *http.Request) {
 	}
 
 	field := operation.Input().Fields().ByName(stationIDField)
-	message.Set(field, protoreflect.ValueOfString(stationID))
+	message.ProtoReflect().Set(field, protoreflect.ValueOfString(stationID))
 
 	done, err := h.turns.wait(request.Context(), stationID)
 	if err != nil {
@@ -147,38 +138,20 @@ func (h handler) send(writer http.ResponseWriter, request *http.Request) {
 	)
 }
 
-// findOperation returns the operation action of an OCPP version, or nil when
-// there is none.
+// newMessage returns an empty message of the generated type of descriptor.
 //
-//nolint:ireturn // a descriptor of protobuf is an interface
-func findOperation(version, action string) protoreflect.MethodDescriptor {
-	methods, known := operations[version]
-	if !known {
-		return nil
-	}
-
-	return methods.ByName(protoreflect.Name(action))
-}
-
-// version returns the subprotocol of the last connection of the station. The
-// station has none when it never connected: then no command can reach it.
-func (h handler) version(
-	ctx context.Context,
-	stationID string,
-) (string, error) {
-	answer, err := h.stations.GetStation(
-		ctx, &admin.GetStationRequest{StationId: stationID},
+//nolint:ireturn // the type depends on the operation
+func newMessage(
+	descriptor protoreflect.MessageDescriptor,
+) (proto.Message, error) {
+	found, err := protoregistry.GlobalTypes.FindMessageByName(
+		descriptor.FullName(),
 	)
 	if err != nil {
-		return "", err //nolint:wrapcheck // the caller reads the gRPC code
+		return nil, fmt.Errorf("find %s: %w", descriptor.FullName(), err)
 	}
 
-	version := answer.GetStation().GetSubprotocol()
-	if version == "" {
-		return "", status.Error(codes.Unavailable, msgNeverConnected)
-	}
-
-	return version, nil
+	return found.New().Interface(), nil
 }
 
 // call sends each of the messages with the RPC of operation, one after the
@@ -191,25 +164,14 @@ func (h handler) call(
 	operation protoreflect.MethodDescriptor,
 	messages []proto.Message,
 ) {
-	answer := dynamicpb.NewMessage(operation.Output())
-	method := fmt.Sprintf(
-		"/%s/%s", operation.Parent().FullName(), operation.Name(),
-	)
+	answer, err := h.invoke(ctx, operation, messages)
+	if err != nil {
+		writeCallError(writer, err)
 
-	for _, message := range messages {
-		part := dynamicpb.NewMessage(operation.Output())
-
-		err := h.engine.Invoke(ctx, method, message, part)
-		if err != nil {
-			writeCallError(writer, err)
-
-			return
-		}
-
-		proto.Merge(answer, part)
+		return
 	}
 
-	body, err := specjson.Write(answer)
+	body, err := specjson.Marshal(answer)
 	if err != nil {
 		writeError(writer, http.StatusBadGateway, msgEngine)
 
@@ -220,7 +182,46 @@ func (h handler) call(
 	writeJSON(writer, http.StatusOK, body)
 }
 
-// readRequest reads the .req payload of the request body into message.
+// invoke sends each of the messages to the engine, and returns the answers as
+// one. The exchange is one CALL with its CALLRESULT, so the answer to several
+// messages has none.
+//
+//nolint:ireturn // the type depends on the operation
+func (h handler) invoke(
+	ctx context.Context,
+	operation protoreflect.MethodDescriptor,
+	messages []proto.Message,
+) (proto.Message, error) {
+	answer, err := newMessage(operation.Output())
+	if err != nil {
+		return nil, err
+	}
+
+	method := fmt.Sprintf(
+		"/%s/%s", operation.Parent().FullName(), operation.Name(),
+	)
+
+	for _, message := range messages {
+		part := answer.ProtoReflect().New().Interface()
+
+		err = h.engine.Invoke(ctx, method, message, part)
+		if err != nil {
+			return nil, err //nolint:wrapcheck // the caller reads the code
+		}
+
+		proto.Merge(answer, part)
+	}
+
+	if len(messages) > oneMessage {
+		answer.ProtoReflect().Clear(
+			operation.Output().Fields().ByName(exchangeField),
+		)
+	}
+
+	return answer, nil
+}
+
+// readRequest reads the payload of the request body into message.
 func readRequest(
 	writer http.ResponseWriter,
 	request *http.Request,
@@ -236,15 +237,14 @@ func readRequest(
 	return readReq(body, message)
 }
 
-// readReq decodes body, a .req payload as the spec writes it, into message.
+// readReq decodes body, a payload as the spec writes it, into message.
 func readReq(body []byte, message proto.Message) error {
-	err := specjson.Read(body, message)
+	err := specjson.Unmarshal(body, message)
 	if err != nil {
-		return err //nolint:wrapcheck // the error names the body
+		return fmt.Errorf("body: %w", err)
 	}
 
-	// protojson takes stationId and station_id alike. The path gives the
-	// station, so a body that sets it is refused.
+	// The path gives the station, so a body that sets it is refused.
 	reflected := message.ProtoReflect()
 	if reflected.Has(
 		reflected.Descriptor().Fields().ByName(stationIDField),
@@ -276,8 +276,6 @@ func writeCallError(writer http.ResponseWriter, err error) {
 	switch answer.Code() {
 	case codes.InvalidArgument:
 		writeError(writer, http.StatusBadRequest, answer.Message())
-	case codes.NotFound:
-		writeError(writer, http.StatusNotFound, msgNoStation)
 	case codes.FailedPrecondition:
 		writeError(writer, http.StatusConflict, answer.Message())
 	case codes.Unavailable:
@@ -303,5 +301,6 @@ func writeJSON(writer http.ResponseWriter, code int, body []byte) {
 	writer.Header().Set("Content-Type", "application/json")
 	writer.WriteHeader(code)
 	// The client may be gone; the API has nobody to report that to.
+	//nolint:gosec // G705: the content type is JSON, which runs no script
 	_, _ = writer.Write(append(body, '\n'))
 }

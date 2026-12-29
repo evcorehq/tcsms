@@ -38,7 +38,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
 	"github.com/evcorehq/tcsms/engineapi"
 	"github.com/evcorehq/tcsms/internal/tui"
 )

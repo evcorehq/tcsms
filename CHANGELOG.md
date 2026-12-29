@@ -10,6 +10,22 @@ with the section names of Conventional Changelog. The project follows
 
 ### ⚠ BREAKING CHANGES
 
+- The operator commands use the shared Command API of the engine. The body of
+  `POST /stations/{id}/commands/{action}` is the payload of OCPP 2.1 for a
+  station of every version, and the engine puts it in the words of the version
+  of the station. For OCPP 1.6 this changes names: RemoteStartTransaction is
+  RequestStartTransaction, with `idToken` and `evseId`. A command that the
+  version of the station does not have is 409, not 404, and an unknown station
+  is 503, not 404.
+- `renewal` has one `Commands` interface and one sender per certificate:
+  `renewal.Station`, `renewal.V2G` and `renewal.V2G20`. The senders of each OCPP
+  version are gone.
+- `cost.Transactions` is the one interface for the transactions of the engine,
+  for OCPP 2.0.1 and 2.1.
+- `charging.Sessions.Event201` is gone: `Event` takes the events of OCPP 2.0.1
+  too.
+- `fleet.Log` and `fleet.Fleet` take the events of the shared Events API.
+  They ignore the ones of OCPP 2.0.1 and 2.1.
 - `reference-csms` is now `tcsms`, in its own repository. The module is
   `github.com/evcorehq/tcsms`, and the programs are `tcsms`, `tcsms-tui` and
   `tcsms-load`. The tables live in the PostgreSQL schema `tcsms`. To keep an
@@ -59,6 +75,13 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The answer to an operator command has the member `exchange`: the CALL that the
+  station got and the CALLRESULT that it sent, as they went over the wire, and
+  the fields that the version of the station has no place for. The terminal UI
+  shows them.
+- The operator can send PublishFirmware, UnpublishFirmware (OCPP 2.0.1 and 2.1)
+  and NotifyWebPaymentStarted (OCPP 2.1).
+- The command window of the terminal UI offers only the values that OCPP 1.6 has.
 - ISO 15118 for the stations of OCPP 2.0.1: the certificateStatus of a contract
   certificate (C07), the V2G certificates of the stations (`renewal.V2G201`),
   the contract certificates for an EV (M01 and M02), the OCSP status of a
@@ -204,7 +227,7 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
-- Use ocppapi v0.4.0 and testkit v0.1.0.
+- Use the shared API of ocppapi, and testkit v0.1.0.
 - CI and the Weekly workflow run the tests on the latest stable Go only. The
   other CI jobs still compile the module with the minimum version in `go.mod`.
 - CI runs the short checks in one job. The Weekly workflow runs on Sundays and on

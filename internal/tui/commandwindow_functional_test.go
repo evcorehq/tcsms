@@ -12,7 +12,8 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
+	events16 "github.com/evcorehq/ocppapi/ocpp16/events"
 )
 
 // colorCodes matches the sequences that set colors.
@@ -32,10 +33,19 @@ func withAPI(t *testing.T, handler http.HandlerFunc) *Model {
 		"localhost:8080", time.Now(),
 	)
 	model.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
-	model.Update(eventsMsg{{
-		EventId: "1", StationId: "CP 1",
-		Body: &events.Event_Connected{Connected: &events.Connected{}},
-	}})
+	model.Update(eventsMsg{
+		{
+			EventId:   "1",
+			StationId: "CP 1",
+			Body: &events.Event_Ocpp16{
+				Ocpp16: &events16.Event{
+					Body: &events16.Event_Connected{
+						Connected: &events16.Connected{},
+					},
+				},
+			},
+		},
+	})
 
 	return model
 }
@@ -109,8 +119,8 @@ func shows(t *testing.T, model *Model, texts ...string) {
 	}
 }
 
-// TestCommand sends a RemoteStartTransaction from the first key to the
-// answer, and finds it in the conversation.
+// TestCommand sends a RequestStartTransaction from the first key to the
+// answer, and finds the messages of the Charge Point in the conversation.
 func TestCommand(t *testing.T) {
 	t.Parallel()
 
@@ -122,32 +132,48 @@ func TestCommand(t *testing.T) {
 		received <- request.Method + " " + request.RequestURI + " " +
 			string(body)
 
-		_, _ = io.WriteString(writer, `{"status":"Accepted"}`)
+		_, _ = io.WriteString(writer, `{"status":"Accepted","exchange":{`+
+			`"ocppVersion":"1.6","action":"RemoteStartTransaction",`+
+			`"request":{"idTag":"CARD-1"},"response":{"status":"Accepted"},`+
+			`"omitted":["idToken.type","remoteStartId"]}}`)
 	})
 
-	play(model, typed(":remotesta")...)
-	shows(t, model, "Command to CP 1", "▸ RemoteStartTransaction")
+	play(model, typed(":requeststa")...)
+	shows(t, model, "Command to CP 1", "▸ RequestStartTransaction")
 	play(model, named(tea.KeyEnter))
 	shows(
 		t, model, "OCPP 1.6 section 5.11",
-		"connectorId  integer, optional", "idTag  text",
+		"evseId  integer, optional", "idToken  JSON object",
+		`"type": "ISO14443"`, `"remoteStartId": 1`,
 	)
 
-	play(model, named(tea.KeyEnter))
+	play(
+		model, named(tea.KeyEnter), named(tea.KeyEnter), named(tea.KeyHome),
+	)
+
+	for range len(`{"idToken":"`) {
+		play(model, named(tea.KeyRight))
+	}
+
 	play(model, typed("CARD-1")...)
-	shows(t, model, `"idTag": "CARD-1"`)
+	shows(t, model, `"idToken": "CARD-1"`)
 	play(
 		model, named(tea.KeyEnter), named(tea.KeyEnter),
-		named(tea.KeyEnter),
+		named(tea.KeyEnter), named(tea.KeyEnter),
 	)
 
-	want := `POST /stations/CP%201/commands/RemoteStartTransaction ` +
-		`{"idTag":"CARD-1"}`
+	want := `POST /stations/CP%201/commands/RequestStartTransaction ` +
+		`{"idToken":{"idToken":"CARD-1","type":"ISO14443"},` +
+		`"remoteStartId":1}`
 	if got := <-received; got != want {
 		t.Errorf("request = %s, want %s", got, want)
 	}
 
-	shows(t, model, "RemoteStartTransaction.conf", `"status": "Accepted"`)
+	shows(
+		t, model, "RemoteStartTransaction.req", `"idTag": "CARD-1"`,
+		"Not in OCPP 1.6, so not sent: idToken.type, remoteStartId",
+		"RemoteStartTransaction.conf", `"status": "Accepted"`,
+	)
 
 	play(model, named(tea.KeyEscape), named(tea.KeyEscape))
 	play(model, typed("3")...)
@@ -155,6 +181,23 @@ func TestCommand(t *testing.T) {
 		t, model, "◀─", "─ RemoteStartTransaction ─",
 		`╌ {"status":"Accepted"} ╌`, "▶│", "section 5.11",
 	)
+}
+
+// A narrow window shows every field that the Charge Point did not get.
+func TestCommandOmitted(t *testing.T) {
+	t.Parallel()
+
+	model := withAPI(t, func(writer http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(writer, `{"status":"Accepted","exchange":{`+
+			`"action":"UpdateFirmware","request":{},"response":{},`+
+			`"omitted":["requestId","a.long.name","another.long.name",`+
+			`"the.last.name"]}}`)
+	})
+	model.Update(tea.WindowSizeMsg{Width: minWidth, Height: minHeight})
+
+	play(model, typed(":clearca")...)
+	play(model, named(tea.KeyEnter), named(tea.KeyEnter))
+	shows(t, model, "Not in OCPP 1.6", "requestId", "the.last.name")
 }
 
 // TestCommandRefused shows the reason of the API.
@@ -169,12 +212,16 @@ func TestCommandRefused(t *testing.T) {
 
 	play(model, typed(":reset")...)
 	play(model, named(tea.KeyEnter))
-	shows(t, model, "type  one of", "Hard", "Soft")
+	shows(t, model, "type  one of", "Immediate", "Soft", "Hard")
 	play(
-		model, named(tea.KeyDown), named(tea.KeyEnter), named(tea.KeyEnter),
+		model,
+		named(tea.KeyDown),
+		named(tea.KeyEnter),
+		named(tea.KeyEnter),
+		named(tea.KeyEnter),
 	)
 	shows(
-		t, model, `"type": "Soft"`, "No .conf",
+		t, model, "ResetRequest", `"type": "Soft"`, "No .conf",
 		"503 Service Unavailable: no connection",
 	)
 

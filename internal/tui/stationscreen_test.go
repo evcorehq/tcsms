@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
 	"github.com/evcorehq/tcsms/fleet"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -18,7 +18,7 @@ import (
 func openStation() *Model {
 	model := newTestModel(138, 40)
 	start := started(1, 4182, "CARD-7")
-	start.GetStartTransaction().Timestamp = timestamppb.New(
+	start.GetOcpp16().GetStartTransaction().Timestamp = timestamppb.New(
 		testNow().Add(-45 * time.Minute),
 	)
 	send(
@@ -37,7 +37,8 @@ func openStation() *Model {
 // register returns MeterValues with a meter reading in Wh.
 func register(reading string) *events.Event {
 	event := metered(1, 4182, reading, "64")
-	sampled := event.GetMeterValues().GetMeterValue()[0].GetSampledValue()[0]
+	meter := event.GetOcpp16().GetMeterValues().GetMeterValue()[0]
+	sampled := meter.GetSampledValue()[0]
 	sampled.Measurand = types.
 		Measurand_MEASURAND_ENERGY_ACTIVE_IMPORT_REGISTER
 	sampled.Unit = types.UnitOfMeasure_UNIT_OF_MEASURE_WH
@@ -51,8 +52,8 @@ func TestStationScreen(t *testing.T) {
 	model := openStation()
 	firmware := "1.8.2"
 	boot := booted()
-	boot.GetBootNotification().FirmwareVersion = &firmware
-	boot.GetBootNotification().ChargePointSerialNumber = &firmware
+	boot.GetOcpp16().GetBootNotification().FirmwareVersion = &firmware
+	boot.GetOcpp16().GetBootNotification().ChargePointSerialNumber = &firmware
 	send(model, "CP001", boot)
 
 	wantTexts(
@@ -112,7 +113,7 @@ func TestStationAway(t *testing.T) {
 
 	model := openStation()
 	pending := booted()
-	pending.GetBootNotification().Status = types.
+	pending.GetOcpp16().GetBootNotification().Status = types.
 		RegistrationStatus_REGISTRATION_STATUS_PENDING
 	send(model, "CP001", pending, disconnected(1006, ""))
 	wantTexts(
@@ -242,16 +243,21 @@ func TestKnownValues(t *testing.T) {
 	press(model, ":", "u", "n", "l", "enter")
 	wantTexts(
 		t, model, "Command to CP001", "▸ UnlockConnector",
-		`"connectorId": 1`,
+		`"evseId": 1`, `"connectorId": 1`,
 	)
 
 	press(model, "esc", "esc", ":", "s", "t", "o", "p", "enter")
-	wantTexts(t, model, `"transactionId": 4182`)
+	wantTexts(t, model, `"transactionId": "4182"`)
 
 	small := newTestModel(minWidth, minHeight)
 	press(small, ":")
 	wantTexts(t, small, "Waiting for the first Charge Point.")
 	send(small, "CP001", connected())
 	press(small, ":", "a", "v", "a", "enter")
-	wantTexts(t, small, "ChangeAvailability", `"type": "Inoperative"`)
+	wantTexts(
+		t,
+		small,
+		"ChangeAvailability",
+		`"operationalStatus": "Inoperative"`,
+	)
 }

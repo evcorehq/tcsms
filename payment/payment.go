@@ -10,7 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/evcorehq/ocppapi/ocpp21/command"
+	"github.com/evcorehq/ocppapi/command"
 	"github.com/evcorehq/ocppapi/ocpp21/messages"
 	"github.com/evcorehq/ocppapi/ocpp21/types"
 	"google.golang.org/grpc"

@@ -1,5 +1,6 @@
 // Package fleet rebuilds the state of the Charge Points from the events of
-// the engine's OCPP 1.6 Events API (github.com/evcorehq/ocppapi).
+// the engine's Events API (github.com/evcorehq/ocppapi). It knows the events of
+// OCPP 1.6 only.
 //
 // [Fleet] is the state: which Charge Points are connected, the status of
 // each connector, the open transactions and the latest meter values. Apply

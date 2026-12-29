@@ -91,11 +91,8 @@ import (
 	"time"
 
 	"github.com/evcorehq/ocppapi/admin"
-	command16 "github.com/evcorehq/ocppapi/ocpp16/command"
-	command201 "github.com/evcorehq/ocppapi/ocpp201/command"
-	data201 "github.com/evcorehq/ocppapi/ocpp201/data"
-	command21 "github.com/evcorehq/ocppapi/ocpp21/command"
-	data21 "github.com/evcorehq/ocppapi/ocpp21/data"
+	"github.com/evcorehq/ocppapi/command"
+	"github.com/evcorehq/ocppapi/data"
 	"github.com/evcorehq/tcsms/boot"
 	"github.com/evcorehq/tcsms/bootapi"
 	"github.com/evcorehq/tcsms/charging"
@@ -257,18 +254,18 @@ func newDeciders(answers *decider.Decider, from parts) deciders {
 	certificates := contract.NewChecker(from.signers.contractRoots)
 
 	return deciders{
-		ocpp16: ocpp16.NewServer(answers, from.signers.ocpp16),
+		ocpp16: ocpp16.NewServer(answers, from.signers.station),
 		ocpp201: ocpp201.NewServer(answers, ocpp201.Services{
 			Costs:        from.costs.ocpp201,
-			Signer:       from.signers.ocpp201,
-			V2GSigner:    from.signers.v2g201,
+			Signer:       from.signers.station,
+			V2GSigner:    from.signers.v2g,
 			Sessions:     from.sessions,
 			Certificates: certificates,
 			Contracts:    from.contracts,
 		}),
 		ocpp21: ocpp21.NewServer(answers, ocpp21.Services{
 			Costs:        from.costs.ocpp21,
-			Signer:       from.signers.ocpp21,
+			Signer:       from.signers.station,
 			V2GSigner:    from.signers.v2g,
 			V2G20Signer:  from.signers.v2g20,
 			Sessions:     from.sessions,
@@ -300,13 +297,11 @@ func newCosts(
 		return costs{}, fmt.Errorf("%s: %w", envPricePerKWh, err)
 	}
 
+	transactions := data.NewDataServiceClient(engine)
+
 	return costs{
-		ocpp201: cost.NewCalculator201(
-			tariff, data201.NewDataServiceClient(engine),
-		),
-		ocpp21: cost.NewCalculator21(
-			tariff, data21.NewDataServiceClient(engine),
-		),
+		ocpp201: cost.NewCalculator201(tariff, transactions),
+		ocpp21:  cost.NewCalculator21(tariff, transactions),
 	}, nil
 }
 
@@ -350,18 +345,22 @@ func startSessions(
 	}
 }
 
-// signers holds what gets the Certificate Signing Requests of each OCPP version
-// signed. Those of a Certificate Authority that is not set are nil.
+// signer gets the Certificate Signing Requests of every OCPP version signed. A
+// renewal.Renewer is one.
+type signer interface {
+	ocpp201.Signer
+	ocpp21.Signer
+}
+
+// signers holds what gets the Certificate Signing Requests signed. Those of a
+// Certificate Authority that is not set are nil.
 type signers struct {
-	ocpp16  ocpp16.Signer
-	ocpp201 ocpp201.Signer
-	ocpp21  ocpp21.Signer
-	// v2g201 is for the V2G certificates of OCPP 2.0.1.
-	v2g201 ocpp201.Signer
-	// v2g is for the ones of OCPP 2.1.
-	v2g ocpp21.Signer
-	// v2g20 is for the ones of ISO 15118-20.
-	v2g20 ocpp21.Signer
+	// station is for the certificates of the stations.
+	station signer
+	// v2g is for the V2G certificates of OCPP 2.0.1 and 2.1.
+	v2g signer
+	// v2g20 is for the ones of ISO 15118-20, in OCPP 2.1.
+	v2g20 signer
 	// contractRoots holds the V2G Certificate Authority.
 	contractRoots *x509.CertPool
 }
@@ -377,8 +376,7 @@ func startSigners(
 	//nolint:exhaustruct_v5 // each one is nil until its authority is set
 	built := signers{}
 	renewers := []*renewal.Renewer{}
-	commands201 := command201.NewCommandServiceClient(engine)
-	commands21 := command21.NewCommandServiceClient(engine)
+	commands := command.NewCommandServiceClient(engine)
 
 	if settings.StationCACertFile != "" {
 		authority, err := renewal.LoadAuthority(
@@ -388,20 +386,13 @@ func startSigners(
 			return signers{}, nil, err //nolint:wrapcheck // it names the file
 		}
 
-		stations := admin.NewAdministrationServiceClient(engine)
-		renewer16 := renewal.New(authority, stations,
-			renewal.OCPP16(command16.NewCommandServiceClient(engine)))
-		renewer201 := renewal.New(
-			authority, stations, renewal.OCPP201(commands201),
-		)
-		renewer21 := renewal.New(
-			authority, stations, renewal.OCPP21(commands21),
+		renewer := renewal.New(
+			authority, admin.NewAdministrationServiceClient(engine),
+			renewal.Station(commands),
 		)
 
-		built.ocpp16 = renewer16
-		built.ocpp201 = renewer201
-		built.ocpp21 = renewer21
-		renewers = append(renewers, renewer16, renewer201, renewer21)
+		built.station = renewer
+		renewers = append(renewers, renewer)
 	}
 
 	if settings.V2GCACertFile != "" {
@@ -412,18 +403,14 @@ func startSigners(
 			return signers{}, nil, err //nolint:wrapcheck // it names the file
 		}
 
-		renewer201 := renewal.NewV2G(authority, renewal.V2G201(commands201))
-		renewer := renewal.NewV2G(authority, renewal.V2G21(commands21))
-		renewer20 := renewal.NewV2G(
-			authority, renewal.V2G20For21(commands21),
-		)
+		renewer := renewal.NewV2G(authority, renewal.V2G(commands))
+		renewer20 := renewal.NewV2G(authority, renewal.V2G20(commands))
 
-		built.v2g201 = renewer201
 		built.v2g = renewer
 		built.v2g20 = renewer20
 		built.contractRoots = authority.Roots()
 
-		renewers = append(renewers, renewer201, renewer, renewer20)
+		renewers = append(renewers, renewer, renewer20)
 	}
 
 	return built, runRenewers(ctx, logger, renewers), nil

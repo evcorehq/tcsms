@@ -11,7 +11,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/evcorehq/ocppapi/ocpp16/events"
+	"github.com/evcorehq/ocppapi/events"
+	events16 "github.com/evcorehq/ocppapi/ocpp16/events"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -94,6 +95,14 @@ func press(model *Model, keys ...string) {
 	}
 }
 
+// of16 returns an event of a station that speaks OCPP 1.6.
+func of16(body *events16.Event) *events.Event {
+	event := new(events.Event)
+	event.Body = &events.Event_Ocpp16{Ocpp16: body}
+
+	return event
+}
+
 // send gives the model events from a station, one second apart.
 func send(model *Model, stationID string, batch ...*events.Event) {
 	received := len(model.log.Events())
@@ -111,26 +120,26 @@ func send(model *Model, stationID string, batch ...*events.Event) {
 }
 
 func connected() *events.Event {
-	return &events.Event{Body: &events.Event_Connected{
-		Connected: &events.Connected{Subprotocol: "ocpp1.6"},
-	}}
+	return of16(&events16.Event{Body: &events16.Event_Connected{
+		Connected: &events16.Connected{Subprotocol: "ocpp1.6"},
+	}})
 }
 
 func disconnected(code uint32, reason string) *events.Event {
-	return &events.Event{Body: &events.Event_Disconnected{
-		Disconnected: &events.Disconnected{Code: code, Reason: reason},
-	}}
+	return of16(&events16.Event{Body: &events16.Event_Disconnected{
+		Disconnected: &events16.Disconnected{Code: code, Reason: reason},
+	}})
 }
 
 func booted() *events.Event {
-	return &events.Event{Body: &events.Event_BootNotification{
-		BootNotification: &events.BootNotification{
+	return of16(&events16.Event{Body: &events16.Event_BootNotification{
+		BootNotification: &events16.BootNotification{
 			ChargePointVendor: "Evcore",
 			ChargePointModel:  "AC-22",
 			Status: types.
 				RegistrationStatus_REGISTRATION_STATUS_ACCEPTED,
 		},
-	}}
+	}})
 }
 
 func reported(
@@ -138,22 +147,22 @@ func reported(
 	state types.ChargePointStatus,
 	errorCode types.ChargePointErrorCode,
 ) *events.Event {
-	return &events.Event{Body: &events.Event_StatusNotification{
-		StatusNotification: &events.StatusNotification{
+	return of16(&events16.Event{Body: &events16.Event_StatusNotification{
+		StatusNotification: &events16.StatusNotification{
 			ConnectorId: connectorID, Status: state, ErrorCode: errorCode,
 		},
-	}}
+	}})
 }
 
 func started(connectorID, transactionID int32, idTag string) *events.Event {
-	return &events.Event{Body: &events.Event_StartTransaction{
-		StartTransaction: &events.StartTransaction{
+	return of16(&events16.Event{Body: &events16.Event_StartTransaction{
+		StartTransaction: &events16.StartTransaction{
 			ConnectorId: connectorID, TransactionId: transactionID,
 			IdTag: idTag, MeterStart: 120400,
 			IdTagInfo: &types.IdTagInfo{Status: types.
 				AuthorizationStatus_AUTHORIZATION_STATUS_ACCEPTED},
 		},
-	}}
+	}})
 }
 
 // metered returns MeterValues with a power in kW and a state of charge.
@@ -161,8 +170,8 @@ func metered(
 	connectorID, transactionID int32,
 	power, soc string,
 ) *events.Event {
-	return &events.Event{Body: &events.Event_MeterValues{
-		MeterValues: &events.MeterValues{
+	return of16(&events16.Event{Body: &events16.Event_MeterValues{
+		MeterValues: &events16.MeterValues{
 			ConnectorId: connectorID, TransactionId: &transactionID,
 			MeterValue: []*types.MeterValue{{
 				Timestamp: timestamppb.New(testNow().Add(-time.Minute)),
@@ -181,7 +190,7 @@ func metered(
 				},
 			}},
 		},
-	}}
+	}})
 }
 
 // Statuses and error codes with shorter names.

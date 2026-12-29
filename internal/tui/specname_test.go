@@ -5,8 +5,9 @@ package tui
 import (
 	"testing"
 
-	"github.com/evcorehq/ocppapi/ocpp16/command"
+	"github.com/evcorehq/ocppapi/command"
 	"github.com/evcorehq/ocppapi/ocpp16/types"
+	types21 "github.com/evcorehq/ocppapi/ocpp21/types"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
@@ -37,9 +38,9 @@ func TestSpecName(t *testing.T) {
 		"W":               types.UnitOfMeasure_UNIT_OF_MEASURE_W,
 		"kVA":             types.UnitOfMeasure_UNIT_OF_MEASURE_KVA,
 		"Celsius":         types.UnitOfMeasure_UNIT_OF_MEASURE_CELSIUS,
-		"SHA256": command.
-			HashAlgorithmEnumType_HASH_ALGORITHM_ENUM_TYPE_SHA256,
-		"%": types.UnitOfMeasure_UNIT_OF_MEASURE_PERCENT,
+		"OnIdle":          command.ResetEnumType_RESET_ENUM_TYPE_ON_IDLE,
+		"SHA256":          types21.HashAlgorithmEnumType_HASH_ALGORITHM_ENUM_TYPE_SHA256,
+		"%":               types.UnitOfMeasure_UNIT_OF_MEASURE_PERCENT,
 	}
 
 	for want, value := range tests {
