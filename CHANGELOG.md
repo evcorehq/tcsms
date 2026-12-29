@@ -260,3 +260,6 @@ with the section names of Conventional Changelog. The project follows
   00:00 UTC, and no longer every Monday.
   ([#42](https://github.com/evcorehq/reference-csms/pull/42))
 - The workflow Weekly is now Full tests, and Weekly Security is now Security.
+- `make test-fuzz` fails when a package does not compile. Before, it left out the
+  fuzz targets of that package and passed.
+- CI also shows the compile errors of `go vet` at their line in the pull request.
