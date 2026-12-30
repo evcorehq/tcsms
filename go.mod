@@ -12,7 +12,7 @@ require (
 	github.com/evcorehq/ocppapi v0.5.1-0.20261229061009-04866ee81600
 	github.com/evcorehq/testkit v0.1.0
 	github.com/golang-migrate/migrate/v4 v4.20.1
-	github.com/jackc/pgx/v5 v5.14.0
+	github.com/jackc/pgx/v5 v5.14.1
 	golang.org/x/crypto v0.62.0
 	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
