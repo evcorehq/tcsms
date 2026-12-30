@@ -97,9 +97,9 @@ tag is signed and annotated.
    Full tests pass.
 2. Run `make release-check` on `main` and check the suggested version.
 3. Run `scripts/release.sh vX.Y.Z` on an up-to-date `main`. The script checks
-   the tree, finds the `CHANGELOG.md` section of the version, runs
-   `make check test`, creates the signed tag, pushes it and publishes the
-   GitHub release with that section as notes.
+   the tree, finds the `CHANGELOG.md` section of the version, runs `make check
+   test-coverage`, creates the signed tag, pushes it and publishes the GitHub
+   release with that section as notes.
 
 The Release workflow checks that a pushed `v*` tag is annotated and that
 `git tag -v` accepts its signature, using the GPG keys of the maintainer's
