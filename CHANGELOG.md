@@ -229,6 +229,11 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
+- CI keeps the Go modules and the compiled code between runs, and skips its jobs
+  on `main` when a pull request passed with the same files.
+- `govulncheck` runs in the Test job of a pull request. The Security workflow
+  runs every Sunday only.
+- `scripts/release.sh` does not fuzz again: Full tests did it for the same files.
 - Use the shared API of ocppapi, and testkit v0.1.0.
 - CI and the Weekly workflow run the tests on the latest stable Go only. The
   other CI jobs still compile the module with the minimum version in `go.mod`.

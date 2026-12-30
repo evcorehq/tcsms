@@ -86,8 +86,9 @@ if ! bash scripts/release-notes.sh "${tag}" >"${tmp_notes}"; then
   exit 1
 fi
 
-echo "running quality gates (make check test)..." >&2
-make check test
+# Full tests ran the fuzz targets for these files, so they do not run again.
+echo "running quality gates (make check test-coverage)..." >&2
+make check test-coverage
 
 echo "creating signed tag '${tag}'..." >&2
 git tag -s "${tag}" -m "${tag_message}"
