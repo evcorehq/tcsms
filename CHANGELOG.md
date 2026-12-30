@@ -224,6 +224,8 @@ with the section names of Conventional Changelog. The project follows
   refused transaction with one key. The screens also show the progress of
   diagnostics uploads and firmware updates. A replay takes every screen back
   in time and plays on from there.
+- `CONTRIBUTING.md` says when the module path needs the major version, such as
+  `/v2`.
 
 ### Build System
 
@@ -263,3 +265,8 @@ with the section names of Conventional Changelog. The project follows
 - `make test-fuzz` fails when a package does not compile. Before, it left out the
   fuzz targets of that package and passed.
 - CI also shows the compile errors of `go vet` at their line in the pull request.
+- `scripts/release.sh` also stops for an untracked file, and removes the local
+  tag when no push address of origin has it, so the release can run again.
+- `make api-diff`, the check for a breaking change in CI and the annotations of
+  CI handle a base without a `go.mod`, a long list of commits and a file name
+  with a comma.
