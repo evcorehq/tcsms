@@ -278,3 +278,5 @@ with the section names of Conventional Changelog. The project follows
   with a comma.
 - CI shows the last diagnostic of a tool also when its output has no line break
   at the end.
+- By default, `make test-fuzz` runs each target for a number of inputs, not for
+  a time. With a time, Go can fail when no input failed.
