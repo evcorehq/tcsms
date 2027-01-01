@@ -11,7 +11,7 @@ a connection, such as the tests of the program, which reads its database from
 OCPP_DATABASE_URL.
 
 The tests get their database from testdb.Pool of
-github.com/evcorehq/testkit/testdb: a PostgreSQL 19 database of their own, in a
+github.com/evcorehq/testkit/testdb: a PostgreSQL 16 database of their own, in a
 container (docs/testing.md section 5).
 
 ## Reference

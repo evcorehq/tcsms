@@ -3,7 +3,7 @@
 // It reads its settings from the environment, with the names of the
 // engine's settings table:
 //
-//	OCPP_DATABASE_URL  Required. The PostgreSQL 19 database, as a URL:
+//	OCPP_DATABASE_URL  Required. The URL of a PostgreSQL 16 or later:
 //	                   postgres://user:password@host:5432/name. tcsms
 //	                   keeps its tables in the schema tcsms, so it can
 //	                   share a database with the engine.

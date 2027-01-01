@@ -4,7 +4,7 @@
 import "github.com/evcorehq/tcsms/postgres"
 ```
 
-Package postgres keeps the data of tcsms in PostgreSQL 19 or later.
+Package postgres keeps the data of tcsms in PostgreSQL 16 or later.
 
 Every table lives in the PostgreSQL schema tcsms, so tcsms can share a database
 with the engine, whose pieces keep their own schemas.

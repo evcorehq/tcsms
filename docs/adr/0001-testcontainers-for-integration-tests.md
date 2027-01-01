@@ -2,6 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-20
+- Changed by: [ADR 0045 of the engine](https://github.com/evcorehq/ocpp/blob/main/docs/adr/0045-postgresql-16-or-later.md):
+  PostgreSQL 16 or later
 
 ## Context
 

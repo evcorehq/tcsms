@@ -33,7 +33,7 @@ piece. That proves that the API is enough to build a CSMS on the engine.
 
 | It does | It never does |
 | --- | --- |
-| Keep the token table in PostgreSQL 19 | Speak OCPP-J or hold a station socket: that is [`ocppgateway`](https://github.com/evcorehq/ocppgateway) |
+| Keep the token table in PostgreSQL, 16 or later | Speak OCPP-J or hold a station socket: that is [`ocppgateway`](https://github.com/evcorehq/ocppgateway) |
 | Answer the Decider calls of the engine: may this idTag or idToken charge | Store stations, their credentials or their protocol state: that is the engine, [`ocpp`](https://github.com/evcorehq/ocpp) |
 | Offer a token API to add, change, list and remove tokens | Apply an OCPP rule: each rule lives in the types, messages or OCPP-J library of its version |
 | Send operator commands to stations through the engine's Command API | Carry code that exists only for tests: test control lives in [`ocpp-conformance`](https://github.com/evcorehq/ocpp-conformance) |
@@ -44,7 +44,7 @@ used alone, by any project.
 ## Requirements
 
 - Go 1.26 or later, to build.
-- PostgreSQL 19 or later, to run.
+- PostgreSQL 16 or later, to run.
 
 ## Usage
 
@@ -65,7 +65,7 @@ docker run -p 8081:8081 -p 8082:8082 -e OCPP_ENGINE_API_TOKEN -e OCPP_DATABASE_U
 
 | Setting | Required | Purpose |
 | --- | --- | --- |
-| `OCPP_DATABASE_URL` | Yes | The PostgreSQL 19 database. The tables live in the schema `tcsms`, so the engine's database can hold them |
+| `OCPP_DATABASE_URL` | Yes | The database, on PostgreSQL 16 or later. The tables live in the schema `tcsms`, so the engine's database can hold them |
 | `OCPP_OPERATOR_API_LISTEN_ADDRESS` | No | Where the HTTP API listens (the token API, the boot answers and the operator commands), as `host:port`. Default `:8081`: the engine's API takes `:8080` and its gateway `:9000`, so the three programs can run on one host |
 | `OCPP_ENGINE_API_ADDRESS` | No | The engine's API (gRPC), where the operator commands go, as `host:port`. Default `localhost:8080`, the engine's own default |
 | `OCPP_ENGINE_API_TOKEN` | Yes | The token of the engine's API: the same value as the engine's `OCPP_API_TOKEN` |
@@ -303,7 +303,7 @@ modules:
 | [`charm.land/huh/v2`](https://github.com/charmbracelet/huh) | Terminal UI only: the forms of the operator commands and of the tokens (ADR 0003) |
 | [`github.com/charmbracelet/harmonica`](https://github.com/charmbracelet/harmonica) | Terminal UI only: the springs that move the numbers (ADR 0003) |
 | [`charm.land/glamour/v2`](https://github.com/charmbracelet/glamour) | Terminal UI only: the quotes of the spec, which are Markdown (ADR 0003) |
-| [`github.com/evcorehq/testkit`](https://github.com/evcorehq/testkit) | Tests only: `testdb` gives each integration test its own PostgreSQL 19 database, in a container started with [testcontainers-go](https://github.com/testcontainers/testcontainers-go) ([ADR 0001](docs/adr/0001-testcontainers-for-integration-tests.md)) |
+| [`github.com/evcorehq/testkit`](https://github.com/evcorehq/testkit) | Tests only: `testdb` gives each integration test its own PostgreSQL 16 database, in a container started with [testcontainers-go](https://github.com/testcontainers/testcontainers-go) ([ADR 0001](docs/adr/0001-testcontainers-for-integration-tests.md)) |
 
 [sqlc](https://sqlc.dev) v1.31.1 is a build tool, not a dependency. It
 generates `postgres/gen` from the SQL in `postgres/queries` and
@@ -344,7 +344,7 @@ repair it:
 what a change owes, and how to run each level. Unit tests are `*_test.go`,
 functional tests `*_functional_test.go`, integration tests
 `*_integration_test.go`; each file's build constraint matches its name.
-Integration tests run on PostgreSQL 19 in a container, so they need
+Integration tests run on PostgreSQL 16 in a container, so they need
 Docker; without it, a plain `go test ./...` skips them.
 
 ```sh

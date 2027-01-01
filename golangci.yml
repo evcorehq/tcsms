@@ -116,7 +116,7 @@ linters:
             - charm.land/lipgloss/v2
             # ocsp, for the OCSP requests of contract certificates (ADR 0006).
             - golang.org/x/crypto
-            # testdb for the integration tests: PostgreSQL 19 in
+            # testdb for the integration tests: PostgreSQL 16 in
             # Testcontainers (ADR 0001, docs/testing.md section 5).
             - github.com/evcorehq/testkit
   exclusions:
