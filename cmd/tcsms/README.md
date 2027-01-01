@@ -10,7 +10,7 @@ It reads its settings from the environment, with the names of the engine's
 settings table:
 
 ```text
-OCPP_DATABASE_URL  Required. The database, on PostgreSQL 16 or later, as a URL:
+OCPP_DATABASE_URL  Required. The URL of a PostgreSQL 16 or later:
                    postgres://user:password@host:5432/name. tcsms
                    keeps its tables in the schema tcsms, so it can
                    share a database with the engine.
