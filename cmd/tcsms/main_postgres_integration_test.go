@@ -65,7 +65,7 @@ func (w *startWriter) String() string {
 	return w.logs.String()
 }
 
-// The program migrates a real PostgreSQL 19 database, starts, serves the
+// The program migrates a real PostgreSQL 16 database, starts, serves the
 // token API and the Decider on the token table, and stops when its context
 // ends.
 func TestRun(t *testing.T) {

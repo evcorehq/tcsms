@@ -1,4 +1,4 @@
-// Package postgres keeps the data of tcsms in PostgreSQL 19 or
+// Package postgres keeps the data of tcsms in PostgreSQL 16 or
 // later.
 //
 // Every table lives in the PostgreSQL schema tcsms, so tcsms

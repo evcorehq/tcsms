@@ -190,6 +190,7 @@ with the section names of Conventional Changelog. The project follows
   transactions, meter values), and `Log` keeps the last events, drops the
   repeated ones and rebuilds an earlier state. The terminal UI of ADR 0003
   shows it.
+- PostgreSQL 16 or later is supported. Before, it was 19 or later.
 
 ### Bug Fixes
 
@@ -280,3 +281,5 @@ with the section names of Conventional Changelog. The project follows
   at the end.
 - By default, `make test-fuzz` runs each target for a number of inputs, not for
   a time. With a time, Go can fail when no input failed.
+- The integration tests run on PostgreSQL 16, the oldest supported version, with
+  testkit v0.2.0.
